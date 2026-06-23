@@ -1,0 +1,30 @@
+@startuml UC_Patient_LichHen
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Bệnh nhân" as Patient
+
+rectangle "Đặt lịch & Kết quả" {
+  usecase "Đặt lịch khám qua Form" as UC_BookForm
+  usecase "Chọn bác sĩ" as UC_ChooseDoctor
+  usecase "Chọn ngày & giờ khám" as UC_ChooseTime
+  usecase "Nhập lý do khám" as UC_Reason
+  usecase "Xem danh sách lịch hẹn" as UC_ViewAppts
+  usecase "Hủy lịch hẹn" as UC_Cancel
+  usecase "Tra cứu kết quả xét nghiệm" as UC_LookupResult
+  usecase "Nhập số điện thoại tra cứu" as UC_InputPhone
+}
+
+Patient --> UC_BookForm
+Patient --> UC_ViewAppts
+Patient --> UC_Cancel
+Patient --> UC_LookupResult
+
+UC_BookForm ..> UC_ChooseDoctor : <<include>>
+UC_BookForm ..> UC_ChooseTime : <<include>>
+UC_BookForm ..> UC_Reason : <<include>>
+UC_Cancel ..> UC_ViewAppts : <<include>>
+UC_LookupResult ..> UC_InputPhone : <<include>>
+
+@enduml

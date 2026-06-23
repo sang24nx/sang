@@ -1,0 +1,45 @@
+@startuml
+title sd Biểu đồ trình tự - Đăng ký tài khoản
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Bệnh nhân" as BN
+participant "Giao diện Web\n(Frontend)" as FE
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+
+BN -> FE : 1. Nhấn "Tạo tài khoản"
+activate FE
+FE --> BN : 2. Hiển thị form đăng ký
+BN -> FE : 3. Nhập họ tên, SĐT, email, mật khẩu
+BN -> FE : 4. Nhấn "Đăng ký"
+FE -> FE : 5. Validate dữ liệu đầu vào
+
+alt [Dữ liệu không hợp lệ]
+    FE --> BN : 6. Hiển thị lỗi validate
+else [Dữ liệu hợp lệ]
+    FE -> API : 6. POST /users/register
+    activate API
+    API -> DB : 7. Kiểm tra email đã tồn tại
+    activate DB
+    DB --> API : 8. Trả về kết quả kiểm tra
+    deactivate DB
+
+    alt [Email đã tồn tại]
+        API --> FE : 9. 400 - Email đã được sử dụng
+        FE --> BN : 10. Hiển thị thông báo lỗi
+    else [Email chưa tồn tại]
+        API -> API : 9. Hash mật khẩu bcrypt
+        API -> DB : 10. UserModel.create()
+        activate DB
+        DB --> API : 11. Lưu thành công
+        deactivate DB
+        API --> FE : 12. 201 Created
+        deactivate API
+        FE --> BN : 13. Chuyển sang tab Đăng nhập
+    end
+end
+
+deactivate FE
+@enduml

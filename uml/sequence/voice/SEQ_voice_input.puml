@@ -1,0 +1,23 @@
+@startuml SEQ_voice_input
+
+actor "Người dùng" as User
+participant "ChatbotScreen" as App
+participant "SpeechRecognizer" as STT
+participant "BE Node.js" as BE
+
+User -> App: Ấn nút Mic
+App -> App: Kiểm tra quyền RECORD_AUDIO
+App -> STT: startListening(vi-VN)
+App -> User: Animation vòng tròn đỏ
+User -> STT: Nói tiếng Việt
+STT -> App: onPartialResults() — text tạm
+App -> App: Hiển thị text realtime
+User -> STT: Dừng nói
+STT -> App: onResults() — text cuối
+App -> App: isListening = false
+App -> App: LaunchedEffect → tự động gửi
+App -> BE: POST /api/groq/chat {messages}
+BE --> App: {reply, audioBase64}
+App -> User: Hiển thị text + phát audio
+
+@enduml

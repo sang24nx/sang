@@ -1,0 +1,52 @@
+@startuml
+title sd Biểu đồ trình tự - Đăng nhập tài khoản
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Bệnh nhân" as BN
+participant "Giao diện Web\n(Frontend)" as FE
+participant "localStorage" as LS
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+
+BN -> FE : 1. Truy cập trang đăng nhập
+activate FE
+FE -> LS : 2. Đọc rememberedPatientLogin
+activate LS
+LS --> FE : 3. Trả về email/mật khẩu đã lưu (nếu có)
+deactivate LS
+FE --> BN : 4. Hiển thị form (điền sẵn nếu có)
+
+BN -> FE : 5. Nhập email và mật khẩu
+BN -> FE : 6. Nhấn "Đăng nhập"
+FE -> API : 7. POST /users/login { email, password }
+activate API
+API -> DB : 8. UserModel.findOne({ email })
+activate DB
+DB --> API : 9. Trả về thông tin người dùng
+deactivate DB
+
+alt [Không tìm thấy tài khoản hoặc sai mật khẩu]
+    API --> FE : 10. 401 Unauthorized
+    FE --> BN : 11. Hiển thị thông báo sai thông tin
+else [Đăng nhập thành công]
+    API -> API : 10. bcrypt.compare(password, hash)
+    API --> FE : 11. 200 OK { user: { id, name, email, phone } }
+    deactivate API
+    FE -> LS : 12. setItem("user", JSON)
+    activate LS
+
+    alt [Tích "Ghi nhớ đăng nhập"]
+        FE -> LS : 13. setItem("rememberedPatientLogin", ...)
+    else [Không tích]
+        FE -> LS : 13. removeItem("rememberedPatientLogin")
+    end
+
+    LS --> FE : 14. Lưu thành công
+    deactivate LS
+    FE --> BN : 15. Chuyển hướng về trang chủ (/)
+end
+
+deactivate FE
+@enduml

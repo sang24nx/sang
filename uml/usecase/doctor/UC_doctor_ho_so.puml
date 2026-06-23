@@ -1,0 +1,26 @@
+@startuml UC_Doctor_HoSo
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Bác sĩ" as Doctor
+
+rectangle "Hồ sơ Bác sĩ" {
+  usecase "Đăng nhập tài khoản bác sĩ" as UC_Login
+  usecase "Xem thông tin cá nhân" as UC_ViewProfile
+  usecase "Chỉnh sửa thông tin cá nhân" as UC_EditProfile
+  usecase "Cập nhật ảnh đại diện" as UC_UpdateAvatar
+  usecase "Cập nhật tiểu sử & kinh nghiệm" as UC_UpdateBio
+  usecase "Đăng xuất" as UC_Logout
+}
+
+Doctor --> UC_Login
+Doctor --> UC_ViewProfile
+Doctor --> UC_EditProfile
+Doctor --> UC_Logout
+
+UC_EditProfile ..> UC_UpdateAvatar : <<extend>>
+UC_EditProfile ..> UC_UpdateBio : <<extend>>
+UC_ViewProfile ..> UC_Login : <<include>>
+
+@enduml

@@ -1,0 +1,29 @@
+@startuml UC_Admin_LichHen
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Admin" as Admin
+
+rectangle "Quản lý Lịch hẹn" {
+  usecase "Xem tất cả lịch hẹn" as UC_List
+  usecase "Lọc theo trạng thái" as UC_Filter
+  usecase "Xác nhận lịch hẹn" as UC_Confirm
+  usecase "Hủy lịch hẹn" as UC_Cancel
+  usecase "Đánh dấu hoàn thành" as UC_Complete
+  usecase "Xóa lịch hẹn" as UC_Delete
+}
+
+Admin --> UC_List
+Admin --> UC_Filter
+Admin --> UC_Confirm
+Admin --> UC_Cancel
+Admin --> UC_Complete
+Admin --> UC_Delete
+
+UC_Filter ..> UC_List : <<include>>
+UC_Confirm ..> UC_List : <<include>>
+UC_Cancel ..> UC_List : <<include>>
+UC_Complete ..> UC_List : <<include>>
+
+@enduml

@@ -1,0 +1,45 @@
+@startuml
+title Sơ đồ hoạt động - Tìm kiếm bác sĩ
+
+|Người dùng|
+start
+:Mở trang Danh sách bác sĩ;
+
+|Hệ thống (Backend)|
+:Tải danh sách tất cả bác sĩ (GET /doctors);
+
+|Cơ sở dữ liệu|
+:Truy vấn DoctorModel.find();
+:Trả về danh sách bác sĩ;
+
+|Ứng dụng (Frontend)|
+:Hiển thị toàn bộ danh sách bác sĩ;
+
+|Người dùng|
+:Nhập từ khoá tìm kiếm;
+
+|Ứng dụng (Frontend)|
+:Lọc danh sách theo tên hoặc chuyên khoa;
+if (Tìm thấy kết quả?) then (Có)
+  :Hiển thị danh sách bác sĩ phù hợp;
+  |Người dùng|
+  :Chọn thao tác với bác sĩ;
+  if (Thao tác là gì?) then (Xem chi tiết)
+    |Ứng dụng (Frontend)|
+    :Chuyển sang màn hình chi tiết bác sĩ;
+    stop
+  else (Đặt lịch)
+    |Ứng dụng (Frontend)|
+    :Chuyển sang màn hình đặt lịch;
+    stop
+  endif
+else (Không)
+  |Ứng dụng (Frontend)|
+  :Hiển thị "Không tìm thấy bác sĩ phù hợp";
+  |Người dùng|
+  :Xoá từ khoá và tìm lại;
+  :Nhập từ khoá tìm kiếm;
+  |Ứng dụng (Frontend)|
+  :Lọc danh sách theo tên hoặc chuyên khoa;
+endif
+@enduml

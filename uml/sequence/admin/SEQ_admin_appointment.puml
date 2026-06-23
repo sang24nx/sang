@@ -1,0 +1,21 @@
+@startuml SEQ_admin_appointment
+
+actor "Admin" as Admin
+participant "AdminDashboard" as App
+participant "BE Node.js" as BE
+database "MongoDB" as DB
+
+App -> BE: GET /api/appointments
+BE -> DB: AppointmentDoc.find()
+DB --> BE: appointments[]
+BE --> App: danh sách lịch hẹn
+App -> Admin: Hiển thị bảng lịch hẹn
+Admin -> App: Chọn lịch hẹn (pending)
+Admin -> App: Chọn "Xác nhận"
+App -> BE: PATCH /api/appointments/:id/status\n{status: "confirmed"}
+BE -> DB: findByIdAndUpdate({status: "confirmed"})
+DB --> BE: appointment updated
+BE --> App: appointment {status: "confirmed"}
+App -> Admin: Badge → xanh "Đã xác nhận"
+
+@enduml

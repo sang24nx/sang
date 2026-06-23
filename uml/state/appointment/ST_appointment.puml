@@ -1,0 +1,26 @@
+@startuml ST_appointment
+
+[*] --> Pending : Đặt lịch thường
+[*] --> Confirmed : Đặt lịch khẩn cấp
+
+state Pending {
+  Pending : Chờ xác nhận
+}
+state Confirmed {
+  Confirmed : Đã xác nhận
+}
+state Completed {
+  Completed : Đã khám xong
+}
+state Cancelled {
+  Cancelled : Đã hủy
+}
+
+Pending --> Confirmed : Bác sĩ / Admin xác nhận
+Pending --> Cancelled : Bác sĩ từ chối\nhoặc Bệnh nhân hủy
+Confirmed --> Completed : Bác sĩ hoàn thành
+Confirmed --> Cancelled : Hủy trước khi khám
+Completed --> [*]
+Cancelled --> [*]
+
+@enduml

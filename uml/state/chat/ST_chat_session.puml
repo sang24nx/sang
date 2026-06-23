@@ -1,0 +1,18 @@
+@startuml ST_chat_session
+
+[*] --> Moi : Mở ChatbotScreen
+
+state "Mới" as Moi
+state "Đang hoạt động" as Active
+state "Đang xử lý" as Processing
+state "Phát audio" as Speaking
+
+Moi --> Active : Gửi tin nhắn đầu tiên
+Active --> Processing : Gửi tin nhắn
+Processing --> Active : Nhận phản hồi
+Active --> Speaking : Có audioBase64
+Speaking --> Active : Phát xong / Dừng
+Active --> Moi : Ấn "Tạo mới"
+Active --> [*] : Xóa session
+
+@enduml

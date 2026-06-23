@@ -1,0 +1,13 @@
+graph LR
+    classDef actor fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px
+    classDef uc fill:#fef9c3,stroke:#ca8a04,stroke-width:1px,rx:30,ry:30
+    AD["🔑 Admin"]
+    subgraph SYS["QUẢN LÝ KẾT QUẢ XÉT NGHIỆM"]
+        UC1(["Tìm kiếm theo SĐT bệnh nhân"])
+        UC2(["Thêm kết quả XN mới"])
+        UC3(["Cập nhật trạng thái"])
+        UC4(["Xóa kết quả XN"])
+    end
+    AD --> UC1 & UC2 & UC3 & UC4
+    class AD actor
+    class UC1,UC2,UC3,UC4 uc

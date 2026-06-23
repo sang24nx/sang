@@ -1,0 +1,42 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Bệnh nhân truy cập hệ thống]
+    B --> C{Đã có tài khoản?}
+    C -- Chưa --> D[Đăng ký tài khoản]
+    D --> E[Đăng nhập]
+    C -- Rồi --> E
+
+    E --> F[Xem danh sách chuyên khoa / bác sĩ]
+    F --> G[Chọn bác sĩ phù hợp]
+    G --> H[Điền form đặt lịch\nngày · giờ · lý do khám]
+    H --> I{Lý do chứa\ntừ khoá khẩn cấp?}
+
+    I -- Có --> J[isUrgent = true\nSTT ưu tiên\nĐẩy lịch thường lên]
+    I -- Không --> K[isUrgent = false\nSTT tiếp theo]
+
+    J --> L[Tạo lịch hẹn\nstatus = confirmed]
+    K --> L
+
+    L --> M[Bệnh nhân chờ đến ngày khám]
+    M --> N[Bác sĩ xem danh sách lịch hẹn]
+    N --> O{Bệnh nhân\nhuỷ lịch?}
+    O -- Có --> P[status = cancelled]
+    P --> Z([Kết thúc])
+    O -- Không --> Q[Bác sĩ tiến hành khám bệnh]
+
+    Q --> R[Bác sĩ nhập kết quả\nexamResult · testResults · followUpDate]
+    R --> S[PATCH /complete-exam\nstatus = completed\nexamNotifiedAt = null]
+
+    S --> T{Có kết quả\nxét nghiệm?}
+    T -- Có --> U[Tạo MedicalResult\ncho mỗi xét nghiệm\nstatus = ready]
+    T -- Không --> V
+    U --> V[Frontend bệnh nhân\npoll mỗi 15 giây]
+
+    V --> W{Có kết quả\nkhám mới?}
+    W -- Chưa --> V
+    W -- Có --> X[Hiển thị banner thông báo\nvà highlight lịch hẹn]
+    X --> Y[markResultNotified\nexamNotifiedAt = now]
+
+    Y --> AA{Có lịch\ntái khám?}
+    AA -- Có --> AB[Bệnh nhân đặt lịch\ntheo followUpDate]
+    AB --> H
+    AA -- Không --> Z([Kết thúc])

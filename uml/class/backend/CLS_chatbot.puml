@@ -1,0 +1,40 @@
+@startuml CLS_chatbot
+
+skinparam classAttributeIconSize 0
+
+class ChatSessionSchema {
+  +userId: String
+  +title: String
+  +messages: MessageSchema[]
+  +createdAt: Date
+  +updatedAt: Date
+}
+
+class MessageSchema {
+  +role: enum[user,assistant]
+  +content: String
+  +timestamp: Date
+}
+
+class MedicalQASchema {
+  +question: String <<text index>>
+  +answer: String
+}
+
+class GroqChatController {
+  -groq: Groq
+  -MODEL: String
+  +groqChat(req, res)
+  -ragSearch(query, topK): String
+  -biogptPredict(symptomsEn): String?
+  -fetchContextData(intent, params): String
+  -executeBooking(params, urgent, userId): String
+  -checkBioGPT(): Boolean
+  -cleanResponse(text): String
+}
+
+ChatSessionSchema "1" *-- "0..*" MessageSchema
+GroqChatController --> ChatSessionSchema
+GroqChatController --> MedicalQASchema
+
+@enduml

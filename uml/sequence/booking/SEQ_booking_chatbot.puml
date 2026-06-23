@@ -1,0 +1,35 @@
+@startuml SEQ_booking_chatbot
+
+actor "Bệnh nhân" as Patient
+participant "ChatbotScreen" as App
+participant "BE Node.js" as BE
+participant "Groq Router" as Router
+participant "Groq Answer" as Answer
+participant "gTTS :5700" as TTS
+database "MongoDB" as DB
+
+Patient -> App: "tôi muốn đặt lịch khám"
+App -> BE: POST /api/groq/chat\n{messages, context}
+BE -> Router: Phân tích intent
+Router --> BE: {intent: "BOOK_APPOINTMENT"}
+BE -> DB: DoctorModel.findAll()
+DB --> BE: doctors[]
+BE -> Answer: Hỏi thông tin còn thiếu
+Answer --> BE: reply
+BE -> TTS: POST /tts {text}
+TTS --> BE: audio base64
+BE --> App: {reply, audioBase64}
+App -> Patient: Hiển thị + phát audio
+
+Patient -> App: "Tên A, SĐT 09xx, BS. Trần B,\nngày 25/12, 9 giờ"
+App -> BE: POST /api/groq/chat
+BE -> Router: Phân tích lại
+Router --> BE: {intent: "BOOK_APPOINTMENT",\nbookingInfo: {name, phone, doctorName, date, time}}
+BE -> DB: AppointmentModel.create({status: "pending"})
+DB --> BE: appointment {id}
+BE -> TTS: Tạo audio xác nhận
+TTS --> BE: audio base64
+BE --> App: {reply: "✅ Đặt lịch thành công!", audioBase64}
+App -> Patient: Hiển thị xác nhận + phát audio
+
+@enduml

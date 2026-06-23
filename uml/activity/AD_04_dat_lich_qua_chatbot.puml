@@ -1,0 +1,58 @@
+@startuml
+title Sơ đồ hoạt động - Đặt lịch khám qua Chatbot
+
+|Bệnh nhân|
+start
+:Nhập yêu cầu đặt lịch khám;
+
+|Hệ thống (Chatbot)|
+:Groq Router phát hiện intent = BOOKING;
+:Hỏi tên bệnh nhân;
+
+|Bệnh nhân|
+:Cung cấp họ tên;
+
+|Hệ thống (Chatbot)|
+:Hỏi chuyên khoa hoặc tên bác sĩ;
+
+|Bệnh nhân|
+:Chọn chuyên khoa hoặc bác sĩ;
+
+|Hệ thống (Chatbot)|
+:Tìm danh sách bác sĩ phù hợp;
+:Hiển thị lựa chọn cho người dùng;
+:Hỏi ngày và giờ mong muốn;
+
+|Bệnh nhân|
+:Cung cấp ngày giờ khám;
+
+|Hệ thống (Chatbot)|
+:Hỏi lý do khám;
+
+|Bệnh nhân|
+:Nhập lý do khám;
+
+|Hệ thống (Chatbot)|
+:Tổng hợp toàn bộ thông tin;
+if (Đủ thông tin bắt buộc?) then (Có)
+  :Gọi POST /appointments;
+
+  |Hệ thống (Backend)|
+  :Kiểm tra lý do có khẩn cấp không;
+  :Tạo lịch hẹn và lưu vào MongoDB;
+
+  |Hệ thống (Chatbot)|
+  :Xác nhận lịch khám qua tin nhắn;
+
+  |Bệnh nhân|
+  :Nhận xác nhận lịch và số thứ tự;
+  stop
+else (Chưa đủ)
+  |Hệ thống (Chatbot)|
+  :Hỏi thêm thông tin còn thiếu;
+  |Bệnh nhân|
+  :Cung cấp thêm thông tin;
+  |Hệ thống (Chatbot)|
+  :Tổng hợp toàn bộ thông tin;
+endif
+@enduml

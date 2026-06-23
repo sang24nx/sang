@@ -1,0 +1,35 @@
+@startuml
+title sd Biểu đồ trình tự - Tìm kiếm bác sĩ
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Người dùng" as USER
+participant "Giao diện Web\n(Frontend)" as FE
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+
+USER -> FE : 1. Nhập từ khoá tìm kiếm (tên hoặc chuyên khoa)
+activate FE
+FE -> API : 2. GET /doctors?search=keyword
+activate API
+API -> DB : 3. DoctorModel.find({ $or: [{ name }, { specialty }] })
+activate DB
+DB --> API : 4. Trả về danh sách kết quả
+deactivate DB
+
+alt [Không tìm thấy bác sĩ phù hợp]
+    API --> FE : 5. Trả về mảng rỗng []
+    deactivate API
+    FE --> USER : 6. Hiển thị "Không tìm thấy bác sĩ phù hợp"
+    USER -> FE : 7. Xóa từ khoá và tìm lại
+else [Tìm thấy kết quả]
+    API --> FE : 5. Trả về JSON[] danh sách bác sĩ
+    deactivate API
+    FE --> USER : 6. Hiển thị danh sách bác sĩ phù hợp
+    USER -> FE : 7. Chọn bác sĩ để xem chi tiết hoặc đặt lịch
+    FE --> USER : 8. Chuyển sang màn hình tương ứng
+end
+
+deactivate FE
+@enduml

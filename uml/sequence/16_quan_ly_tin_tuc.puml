@@ -1,0 +1,81 @@
+@startuml
+title sd Biểu đồ trình tự - Quản lý tin tức (Admin)
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Quản trị viên\n(Admin)" as AD
+participant "Giao diện Web\n(Dashboard)" as FE
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+
+== Xem danh sách bài viết ==
+
+AD -> FE : 1. Truy cập mục Tin tức
+activate FE
+FE -> API : 2. GET /news
+activate API
+API -> DB : 3. NewsModel.find().sort({ createdAt: -1 })
+activate DB
+DB --> API : 4. Danh sách bài viết
+deactivate DB
+API --> FE : 5. Trả về JSON[]
+deactivate API
+FE --> AD : 6. Hiển thị danh sách bài viết
+
+== Thêm bài viết mới ==
+
+AD -> FE : 7. Nhấn "Thêm bài viết"
+FE --> AD : 8. Hiển thị form soạn bài viết
+AD -> FE : 9. Nhập tiêu đề, nội dung, chọn danh mục
+AD -> FE : 10. Upload ảnh bìa
+FE -> API : 11. POST /news { title, content, category, imageUrl }
+activate API
+API -> DB : 12. NewsModel.create()
+activate DB
+DB --> API : 13. Bài viết đã tạo
+deactivate DB
+API --> FE : 14. 201 Created
+deactivate API
+FE --> AD : 15. Thông báo đăng bài thành công
+
+== Sửa bài viết ==
+
+AD -> FE : 16. Chọn bài viết cần sửa
+FE -> API : 17. GET /news/:id
+activate API
+API -> DB : 18. NewsModel.findById()
+activate DB
+DB --> API : 19. Thông tin bài viết
+deactivate DB
+API --> FE : 20. Trả về dữ liệu bài viết
+deactivate API
+FE --> AD : 21. Hiển thị form với nội dung hiện tại
+AD -> FE : 22. Chỉnh sửa và nhấn Lưu
+FE -> API : 23. PUT /news/:id { ...updatedData }
+activate API
+API -> DB : 24. NewsModel.findByIdAndUpdate()
+activate DB
+DB --> API : 25. Cập nhật thành công
+deactivate DB
+API --> FE : 26. 200 OK
+deactivate API
+FE --> AD : 27. Thông báo cập nhật thành công
+
+== Xóa bài viết ==
+
+AD -> FE : 28. Chọn bài viết cần xóa
+FE --> AD : 29. Hiển thị xác nhận xóa
+AD -> FE : 30. Xác nhận xóa
+FE -> API : 31. DELETE /news/:id
+activate API
+API -> DB : 32. NewsModel.findByIdAndDelete()
+activate DB
+DB --> API : 33. Xóa thành công
+deactivate DB
+API --> FE : 34. 200 OK
+deactivate API
+FE --> AD : 35. Cập nhật lại danh sách
+
+deactivate FE
+@enduml

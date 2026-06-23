@@ -1,0 +1,12 @@
+flowchart TD
+    A([WorkManager khởi động]) --> B[Lấy danh sách lịch hẹn đã confirmed]
+    B --> C{Có lịch hẹn nào?}
+    C -- Không --> D[Chờ 30 phút]
+    D --> B
+    C -- Có --> E[Lọc lịch hẹn trong vòng 1 giờ tới]
+    E --> F{Có lịch gần?}
+    F -- Không --> D
+    F -- Có --> G[Tạo thông báo nhắc lịch]
+    G --> H[Gửi Notification đến thiết bị]
+    H --> I[Cập nhật trạng thái đã nhắc]
+    I --> D

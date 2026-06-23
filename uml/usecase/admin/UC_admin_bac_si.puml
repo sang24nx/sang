@@ -1,0 +1,21 @@
+@startuml UC_Admin_BacSi
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Admin" as Admin
+
+rectangle "Hệ thống quản lý bác sĩ" {
+
+  usecase "Tra cứu bác sĩ" as UC_Search
+  usecase "Thêm bác sĩ" as UC_Add
+  usecase "Cập nhật thông tin bác sĩ" as UC_Edit
+  usecase "Xóa bác sĩ" as UC_Delete
+
+}
+
+Admin --> UC_Search
+Admin --> UC_Add
+Admin --> UC_Edit
+Admin --> UC_Delete
+@enduml

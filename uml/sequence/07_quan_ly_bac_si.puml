@@ -1,0 +1,84 @@
+@startuml
+title sd Biểu đồ trình tự - Quản lý bác sĩ (Admin)
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Quản trị viên\n(Admin)" as AD
+participant "Giao diện Web\n(Dashboard)" as FE
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+participant "Đám mây lưu trữ\n(Cloud Storage)" as CS
+
+== Thêm bác sĩ mới ==
+
+AD -> FE : 1. Nhấn "Thêm bác sĩ mới"
+activate FE
+FE --> AD : 2. Hiển thị form thêm bác sĩ
+AD -> FE : 3. Nhập thông tin bác sĩ và upload ảnh
+FE -> CS : 4. Upload ảnh đại diện
+activate CS
+CS --> FE : 5. Trả về URL ảnh đã lưu
+deactivate CS
+FE -> API : 6. POST /admin/doctors { name, specialty, image, email, password }
+activate API
+API -> DB : 7. Kiểm tra thông tin hợp lệ
+activate DB
+DB --> API : 8. Kết quả kiểm tra
+deactivate DB
+
+alt [Thông tin không hợp lệ]
+    API --> FE : 9. 400 Bad Request - Lỗi dữ liệu
+    FE --> AD : 10. Hiển thị thông báo lỗi
+else [Thông tin hợp lệ]
+    API -> DB : 9. DoctorModel.create()
+    activate DB
+    DB --> API : 10. Bác sĩ mới đã tạo
+    deactivate DB
+    API --> FE : 11. 201 Created { doctor }
+    FE --> AD : 12. Thông báo thêm thành công
+end
+
+deactivate API
+
+== Sửa thông tin bác sĩ ==
+
+AD -> FE : 13. Chọn bác sĩ và nhấn "Sửa"
+FE -> API : 14. GET /doctors/:id
+activate API
+API -> DB : 15. DoctorModel.findById()
+activate DB
+DB --> API : 16. Thông tin bác sĩ hiện tại
+deactivate DB
+API --> FE : 17. Trả về dữ liệu bác sĩ
+deactivate API
+FE --> AD : 18. Hiển thị form với dữ liệu hiện tại
+AD -> FE : 19. Chỉnh sửa thông tin
+FE -> API : 20. PUT /admin/doctors/:id { ...updatedData }
+activate API
+API -> DB : 21. DoctorModel.findByIdAndUpdate()
+activate DB
+DB --> API : 22. Cập nhật thành công
+deactivate DB
+API --> FE : 23. 200 OK { doctor }
+deactivate API
+FE --> AD : 24. Hiển thị thông báo cập nhật thành công
+
+== Xóa bác sĩ ==
+
+AD -> FE : 25. Chọn bác sĩ và nhấn "Xóa"
+FE --> AD : 26. Hiển thị hộp thoại xác nhận xóa
+AD -> FE : 27. Xác nhận xóa
+
+FE -> API : 28. DELETE /admin/doctors/:id
+activate API
+API -> DB : 29. DoctorModel.findByIdAndDelete()
+activate DB
+DB --> API : 30. Xóa thành công
+deactivate DB
+API --> FE : 31. 200 OK
+deactivate API
+FE --> AD : 32. Cập nhật lại danh sách bác sĩ
+
+deactivate FE
+@enduml

@@ -1,0 +1,24 @@
+@startuml SEQ_admin_doctor
+
+actor "Admin" as Admin
+participant "AdminDashboard" as App
+participant "BE Node.js" as BE
+participant "Upload Service" as Upload
+database "MongoDB" as DB
+
+Admin -> App: Ấn "Thêm bác sĩ"
+App -> App: Mở DoctorFormDialog
+Admin -> App: Chọn ảnh từ album
+App -> Upload: POST /api/upload (multipart)
+Upload --> App: {url: "https://.../uploads/xxx.jpg"}
+App -> App: Hiển thị preview ảnh
+Admin -> App: Nhập tên, chức danh, chuyên khoa,\nkinh nghiệm, tiểu sử, email, mật khẩu
+Admin -> App: Ấn "Lưu"
+App -> BE: POST /api/admin/doctors {DoctorRequest}
+BE -> BE: bcrypt.hash(password)
+BE -> DB: DoctorDoc.create({...})
+DB --> BE: doctor {id, name}
+BE --> App: doctor object
+App -> Admin: Hiển thị bác sĩ mới trong danh sách
+
+@enduml

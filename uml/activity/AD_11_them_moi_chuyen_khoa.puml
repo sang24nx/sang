@@ -1,0 +1,54 @@
+@startuml
+title Sơ đồ hoạt động - Thêm mới chuyên khoa
+
+|Quản trị viên|
+start
+:Mở trang Quản lý chuyên khoa;
+:Nhấn "Thêm chuyên khoa mới";
+
+|Ứng dụng (Frontend)|
+:Hiển thị form thêm chuyên khoa;
+
+|Quản trị viên|
+:Nhập tên chuyên khoa;
+:Nhập mô tả chuyên khoa;
+:Chọn icon đại diện;
+:Thêm danh sách dịch vụ;
+:Nhấn "Lưu";
+
+|Ứng dụng (Frontend)|
+:Kiểm tra dữ liệu bắt buộc;
+if (Dữ liệu hợp lệ?) then (Có)
+  :Gửi POST /specialties;
+
+  |Hệ thống (Backend)|
+  :Kiểm tra tên chuyên khoa đã tồn tại chưa;
+  if (Tên đã tồn tại?) then (Có)
+    :Trả về lỗi 400 - Chuyên khoa đã tồn tại;
+    |Ứng dụng (Frontend)|
+    :Hiển thị thông báo tên đã tồn tại;
+    |Quản trị viên|
+    :Nhập tên chuyên khoa khác;
+    :Nhấn "Lưu";
+    |Ứng dụng (Frontend)|
+    :Kiểm tra dữ liệu bắt buộc;
+  else (Chưa tồn tại)
+    :Lưu chuyên khoa mới vào MongoDB;
+    :Trả về 201 Created;
+    |Ứng dụng (Frontend)|
+    :Hiển thị thông báo thêm thành công;
+    :Cập nhật lại danh sách chuyên khoa;
+    |Quản trị viên|
+    :Xem chuyên khoa mới trong danh sách;
+    stop
+  endif
+else (Không hợp lệ)
+  |Ứng dụng (Frontend)|
+  :Hiển thị thông báo lỗi;
+  |Quản trị viên|
+  :Sửa lại thông tin;
+  :Nhấn "Lưu";
+  |Ứng dụng (Frontend)|
+  :Kiểm tra dữ liệu bắt buộc;
+endif
+@enduml

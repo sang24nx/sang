@@ -1,0 +1,41 @@
+sequenceDiagram
+    actor BN as Bệnh nhân
+    participant FE as AuthPage (React)
+    participant LS as localStorage
+    participant API as Backend API
+    participant DB as MongoDB
+
+    BN->>FE: Truy cập /login
+    FE->>LS: Đọc rememberedPatientLogin
+    LS-->>FE: { email, password } nếu có
+    FE-->>BN: Form với email/password điền sẵn
+
+    alt Chế độ ĐĂNG KÝ
+        BN->>FE: Điền name, email, phone, password
+        BN->>FE: Nhấn "Tạo tài khoản"
+        FE->>API: POST /users/register
+        API->>DB: UserModel.create() — hash password bcrypt
+        DB-->>API: User đã tạo
+        API-->>FE: 201 Created
+        FE-->>BN: Chuyển sang tab Đăng nhập
+    else Chế độ ĐĂNG NHẬP
+        BN->>FE: Điền email, password
+        BN->>FE: Nhấn "Đăng nhập"
+        FE->>API: POST /users/login
+        API->>DB: findByEmail() + bcrypt.compare()
+        DB-->>API: User record
+
+        alt Thành công
+            API-->>FE: { user: { id, name, email, phone } }
+            FE->>LS: setItem("user", JSON)
+            alt Tích "Ghi nhớ đăng nhập"
+                FE->>LS: setItem("rememberedPatientLogin", ...)
+            else Không tích
+                FE->>LS: removeItem("rememberedPatientLogin")
+            end
+            FE-->>BN: Chuyển hướng về trang chủ (/)
+        else Sai thông tin
+            API-->>FE: 401 Unauthorized
+            FE-->>BN: Hiển thị thông báo lỗi
+        end
+    end

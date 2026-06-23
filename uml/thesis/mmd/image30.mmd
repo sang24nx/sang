@@ -1,0 +1,13 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Admin nhập số điện thoại bệnh nhân]
+    B --> C[Lọc dữ liệu theo SĐT]
+    C --> D{Tìm thấy kết quả?}
+    D -- Không --> E[Hiển thị: Không có kết quả cho SĐT này]
+    E --> F[Xóa bộ lọc và thử lại]
+    F --> B
+    D -- Có --> G[Hiển thị danh sách kết quả XN của bệnh nhân]
+    G --> H{Chọn thao tác}
+    H -- Cập nhật trạng thái --> I[PATCH status = ready]
+    H -- Xóa --> J[Xác nhận và DELETE]
+    I & J --> K[Cập nhật lại danh sách]
+    K --> Z([Kết thúc])

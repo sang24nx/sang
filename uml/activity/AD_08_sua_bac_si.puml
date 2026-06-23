@@ -1,0 +1,51 @@
+@startuml
+title Sơ đồ hoạt động - Sửa thông tin bác sĩ
+
+|Quản trị viên|
+start
+:Chọn bác sĩ cần sửa trong danh sách;
+:Nhấn "Sửa";
+
+|Hệ thống (Backend)|
+:Lấy thông tin bác sĩ hiện tại (GET /doctors/:id);
+
+|Cơ sở dữ liệu|
+:Truy vấn DoctorModel.findById();
+:Trả về dữ liệu bác sĩ;
+
+|Ứng dụng (Frontend)|
+:Hiển thị form với dữ liệu hiện tại;
+
+|Quản trị viên|
+:Chỉnh sửa thông tin cần thay đổi;
+:Nhấn "Lưu thay đổi";
+
+|Ứng dụng (Frontend)|
+:Kiểm tra dữ liệu mới;
+if (Dữ liệu hợp lệ?) then (Có)
+  :Gửi PUT /admin/doctors/:id;
+
+  |Hệ thống (Backend)|
+  :Cập nhật dữ liệu trong MongoDB;
+
+  |Cơ sở dữ liệu|
+  :DoctorModel.findByIdAndUpdate();
+  :Lưu thay đổi thành công;
+
+  |Ứng dụng (Frontend)|
+  :Hiển thị thông báo cập nhật thành công;
+  :Làm mới thông tin bác sĩ trên màn hình;
+
+  |Quản trị viên|
+  :Xem thông tin bác sĩ đã cập nhật;
+  stop
+else (Không hợp lệ)
+  |Ứng dụng (Frontend)|
+  :Hiển thị thông báo lỗi;
+  |Quản trị viên|
+  :Sửa lại thông tin;
+  :Nhấn "Lưu thay đổi";
+  |Ứng dụng (Frontend)|
+  :Kiểm tra dữ liệu mới;
+endif
+@enduml

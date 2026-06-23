@@ -1,0 +1,43 @@
+@startuml
+title Sơ đồ hoạt động - Xem chi tiết chuyên khoa
+
+|Người dùng|
+start
+:Mở danh sách chuyên khoa;
+:Chọn chuyên khoa muốn xem;
+
+|Hệ thống (Backend)|
+:Gọi GET /specialties/:id;
+
+|Cơ sở dữ liệu|
+:Kiểm tra chuyên khoa tồn tại;
+if (Tìm thấy chuyên khoa?) then (Có)
+  :Truy vấn SpecialtyModel.findById();
+  :Lấy danh sách bác sĩ trực thuộc;
+  :Trả về thông tin chi tiết;
+else (Không)
+  |Ứng dụng (Frontend)|
+  :Hiển thị thông báo không tìm thấy;
+  |Người dùng|
+  :Quay lại danh sách chuyên khoa;
+  stop
+endif
+
+|Ứng dụng (Frontend)|
+:Hiển thị màn hình SpecialtyDetailScreen;
+:Hiển thị tên và mô tả chuyên khoa;
+:Hiển thị icon và danh sách dịch vụ;
+:Hiển thị danh sách bác sĩ thuộc chuyên khoa;
+
+|Người dùng|
+:Xem thông tin chi tiết chuyên khoa;
+if (Muốn xem bác sĩ cụ thể?) then (Có)
+  :Chọn bác sĩ từ danh sách;
+  |Ứng dụng (Frontend)|
+  :Chuyển sang màn hình chi tiết bác sĩ;
+  stop
+else (Không)
+  :Quay lại danh sách chuyên khoa;
+  stop
+endif
+@enduml

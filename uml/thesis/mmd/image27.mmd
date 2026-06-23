@@ -1,0 +1,14 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Bác sĩ đăng nhập Doctor Portal]
+    B --> C[GET /appointments/doctor/:doctorId]
+    C --> D[Hiển thị danh sách lịch hẹn trong ngày]
+    D --> E{Chọn thao tác với lịch hẹn}
+    E -- Xác nhận --> F[PATCH status = confirmed]
+    E -- Hủy --> G[PATCH status = cancelled]
+    E -- Hoàn thành --> H[Mở form nhập kết quả khám]
+    H --> I[Nhập examResult, testResults, followUpDate]
+    I --> J[PATCH /complete-exam]
+    J --> K[Tạo MedicalResult cho từng XN]
+    K --> L[Thông báo bệnh nhân qua poll]
+    F & G & L --> M[Cập nhật danh sách lịch hẹn]
+    M --> Z([Kết thúc])

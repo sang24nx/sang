@@ -1,0 +1,44 @@
+@startuml
+title Sơ đồ hoạt động - Xem chi tiết bác sĩ
+
+|Người dùng|
+start
+:Mở danh sách bác sĩ;
+:Chọn bác sĩ muốn xem;
+
+|Hệ thống (Backend)|
+:Gọi GET /doctors/:id;
+
+|Cơ sở dữ liệu|
+:Kiểm tra bác sĩ tồn tại;
+if (Tìm thấy bác sĩ?) then (Có)
+  :Truy vấn DoctorModel.findById();
+  :Trả về thông tin chi tiết;
+else (Không)
+  |Ứng dụng (Frontend)|
+  :Hiển thị thông báo không tìm thấy;
+  |Người dùng|
+  :Quay lại danh sách;
+  stop
+endif
+
+|Ứng dụng (Frontend)|
+:Hiển thị màn hình DoctorDetailScreen;
+:Hiển thị ảnh đại diện và họ tên;
+:Hiển thị chuyên khoa và số năm kinh nghiệm;
+:Hiển thị học vấn và tiểu sử;
+:Hiển thị đánh giá sao;
+:Hiển thị nút "Đặt lịch khám";
+
+|Người dùng|
+:Xem thông tin chi tiết bác sĩ;
+if (Muốn đặt lịch?) then (Có)
+  :Nhấn "Đặt lịch khám";
+  |Ứng dụng (Frontend)|
+  :Chuyển sang màn hình đặt lịch;
+  stop
+else (Không)
+  :Quay lại danh sách bác sĩ;
+  stop
+endif
+@enduml

@@ -1,0 +1,14 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Bệnh nhân nhập số điện thoại]
+    B --> C[Gọi GET /medical-results/lookup]
+    C --> D{Tìm thấy kết quả?}
+    D -- Không --> E[Hiển thị: Không tìm thấy kết quả]
+    E --> Z([Kết thúc])
+    D -- Có --> F[Hiển thị danh sách kết quả]
+    F --> G{Trạng thái từng kết quả?}
+    G -- pending --> H[Hiển thị: Đang xử lý]
+    G -- ready --> I[Hiển thị tên XN, tóm tắt, ngày]
+    I --> J{Có link kết quả?}
+    J -- Có --> K[Nút: Xem chi tiết kết quả]
+    J -- Không --> L[Chỉ hiển thị tóm tắt]
+    H & K & L --> Z

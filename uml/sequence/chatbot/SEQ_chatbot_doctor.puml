@@ -1,0 +1,24 @@
+@startuml SEQ_chatbot_doctor
+
+actor "Người dùng" as User
+participant "Android App" as App
+participant "BE Node.js" as BE
+participant "Groq Router" as Router
+participant "Groq Answer" as Answer
+participant "gTTS :5700" as TTS
+database "MongoDB" as DB
+
+User -> App: "Bác sĩ tim mạch nào giỏi?"
+App -> BE: POST /api/groq/chat
+BE -> Router: Phân tích intent
+Router --> BE: {intent: "NEED_DOCTORS", specialtyId: "tim-mach"}
+BE -> DB: DoctorModel.findBySpecialty("tim-mach")
+DB --> BE: doctors[]
+BE -> Answer: System prompt + danh sách bác sĩ
+Answer --> BE: reply
+BE -> TTS: POST /tts {text}
+TTS --> BE: audio base64
+BE --> App: {reply, audioBase64}
+App -> User: Hiển thị danh sách + phát audio
+
+@enduml

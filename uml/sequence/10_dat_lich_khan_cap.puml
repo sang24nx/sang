@@ -1,0 +1,39 @@
+@startuml
+title sd Biểu đồ trình tự - Đặt lịch khẩn cấp
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Bệnh nhân" as BN
+participant "Chatbot\n(Frontend)" as CB
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+
+BN -> CB : 1. Nhập triệu chứng nguy hiểm (đau ngực, khó thở...)
+activate CB
+CB -> API : 2. POST /chatbot/chat { message }
+activate API
+API -> API : 3. Groq Router phát hiện intent = URGENT
+API -> DB : 4. Tìm bác sĩ có rating cao nhất còn trực
+activate DB
+DB --> API : 5. Trả về bác sĩ phù hợp
+deactivate DB
+API -> DB : 6. Kiểm tra số lịch khẩn cấp trong ngày
+activate DB
+DB --> API : 7. Trả về danh sách lịch hiện có
+deactivate DB
+API -> DB : 8. shiftQueueNumbers() - đẩy STT lịch thường lên 1
+activate DB
+DB --> API : 9. Cập nhật thành công
+deactivate DB
+API -> DB : 10. AppointmentModel.create(isUrgent=true, status=confirmed, queueNumber=1)
+activate DB
+DB --> API : 11. Lịch khẩn cấp đã tạo
+deactivate DB
+API --> CB : 12. Trả về thông tin lịch hẹn khẩn cấp
+deactivate API
+CB --> BN : 13. Xác nhận lịch khẩn cấp đã đặt
+CB --> BN : 14. Hiển thị số thứ tự ưu tiên và tên bác sĩ
+
+deactivate CB
+@enduml

@@ -1,0 +1,17 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Bệnh nhân gửi câu hỏi]
+    B --> C[Groq Router phân tích intent]
+    C --> D{Intent là gì?}
+    D -- GENERAL --> E[Thực hiện RAG search]
+    D -- URGENT --> F[Luồng đặt lịch khẩn cấp]
+    D -- BOOKING --> G[Luồng đặt lịch thường]
+    D -- LOOKUP --> H[Tra cứu kết quả XN]
+    E --> I[Truy xuất top-k câu hỏi liên quan]
+    I --> J[Gửi context + câu hỏi đến Groq LLM]
+    J --> K{API thành công?}
+    K -- Không --> L[Hiển thị thông báo lỗi]
+    K -- Có --> M[Sinh câu trả lời]
+    M --> N[Gọi gTTS tạo audio]
+    N --> O[Hiển thị text + phát âm thanh]
+    O --> Z([Kết thúc])
+    F & G & H & L --> Z

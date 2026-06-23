@@ -1,0 +1,48 @@
+@startuml
+title Sơ đồ hoạt động - Đặt lịch khám qua App
+
+|Bệnh nhân|
+start
+:Mở trang danh sách bác sĩ;
+:Chọn bác sĩ muốn khám;
+:Nhấn nút "Đặt lịch";
+
+|Ứng dụng (Frontend)|
+:Hiển thị form BookingModal;
+
+|Bệnh nhân|
+:Nhập ngày, giờ và lý do khám;
+:Nhấn "Xác nhận đặt lịch";
+
+|Ứng dụng (Frontend)|
+:Kiểm tra dữ liệu đầu vào;
+if (Dữ liệu hợp lệ?) then (Có)
+  |Hệ thống (Backend)|
+  :Nhận yêu cầu POST /appointments;
+  :Phân tích lý do khám;
+  if (Lý do chứa từ khoá khẩn cấp?) then (Có)
+    :isUrgent = true;
+    :Gọi shiftQueueNumbers() ưu tiên;
+  else (Không)
+    :isUrgent = false;
+    :Gán số thứ tự thông thường;
+  endif
+  :Tạo lịch hẹn với status = confirmed;
+
+  |Cơ sở dữ liệu|
+  :Lưu appointment vào MongoDB;
+
+  |Ứng dụng (Frontend)|
+  :Hiển thị xác nhận đặt lịch thành công;
+
+  |Bệnh nhân|
+  :Xem thông tin lịch hẹn vừa đặt;
+  stop
+else (Không)
+  |Ứng dụng (Frontend)|
+  :Hiển thị thông báo lỗi;
+  |Bệnh nhân|
+  :Sửa lại thông tin;
+  :Nhập ngày, giờ và lý do khám;
+endif
+@enduml

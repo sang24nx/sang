@@ -1,0 +1,52 @@
+@startuml
+title sd Biểu đồ trình tự - Đặt lịch khám qua Chatbot
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Bệnh nhân" as BN
+participant "Chatbot\n(Frontend)" as CB
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+
+BN -> CB : 1. Yêu cầu đặt lịch khám
+activate CB
+CB -> API : 2. POST /chatbot/chat { message }
+activate API
+API -> API : 3. Groq Router phân tích intent = BOOKING
+API --> CB : 4. Yêu cầu cung cấp thông tin đặt lịch
+deactivate API
+CB --> BN : 5. Hỏi tên bệnh nhân
+
+BN -> CB : 6. Cung cấp họ tên
+CB --> BN : 7. Hỏi chuyên khoa hoặc tên bác sĩ
+
+BN -> CB : 8. Chọn chuyên khoa
+CB -> API : 9. GET /doctors?specialty=...
+activate API
+API -> DB : 10. Tìm bác sĩ theo chuyên khoa
+activate DB
+DB --> API : 11. Danh sách bác sĩ
+deactivate DB
+API --> CB : 12. Trả về danh sách
+deactivate API
+CB --> BN : 13. Hiển thị danh sách bác sĩ để chọn
+
+BN -> CB : 14. Chọn bác sĩ và cung cấp ngày giờ
+CB --> BN : 15. Hỏi lý do khám
+
+BN -> CB : 16. Nhập lý do khám
+CB -> API : 17. POST /appointments { patientName, doctorId, date, time, reason }
+activate API
+API -> API : 18. Kiểm tra từ khoá khẩn cấp
+API -> DB : 19. AppointmentModel.create()
+activate DB
+DB --> API : 20. Lịch hẹn đã tạo
+deactivate DB
+API --> CB : 21. 201 Created { appointment }
+deactivate API
+CB --> BN : 22. Xác nhận lịch khám đã đặt thành công
+CB --> BN : 23. Hiển thị thông tin lịch và số thứ tự
+
+deactivate CB
+@enduml

@@ -1,0 +1,16 @@
+graph LR
+    classDef actor fill:#f3e8ff,stroke:#7c3aed,stroke-width:2px
+    classDef uc fill:#fef9c3,stroke:#ca8a04,stroke-width:1px,rx:30,ry:30
+    BN["👤 Bệnh nhân"]
+    subgraph SYS["CHATBOT TƯ VẤN AI"]
+        UC1(["Tư vấn bệnh - RAG"])
+        UC2(["Gợi ý chuyên khoa phù hợp"])
+        UC3(["Đặt lịch khám qua chatbot"])
+        UC4(["Đặt lịch khẩn cấp"])
+        UC5(["Tra cứu kết quả XN qua chatbot"])
+        UC6(["Dự đoán bệnh - BioGPT"])
+    end
+    BN --> UC1 & UC2 & UC3 & UC4 & UC5 & UC6
+    UC3 -. include .-> UC4
+    class BN actor
+    class UC1,UC2,UC3,UC4,UC5,UC6 uc

@@ -1,0 +1,42 @@
+@startuml CLS_session
+
+skinparam classAttributeIconSize 0
+
+abstract class AppSession
+class "AppSession.None" as SessionNone
+class "AppSession.Admin" as SessionAdmin
+class "AppSession.DoctorSession" as SessionDoctor {
+  +doctor: Doctor
+}
+class "AppSession.PatientSession" as SessionPatient {
+  +user: LoggedInUser
+}
+
+AppSession <|-- SessionNone
+AppSession <|-- SessionAdmin
+AppSession <|-- SessionDoctor
+AppSession <|-- SessionPatient
+
+class LoggedInUser {
+  +id: String
+  +name: String
+  +email: String
+  +phone: String
+}
+
+class Doctor {
+  +id: String
+  +name: String
+  +title: String
+  +specialtyId: String
+  +specialtyName: String
+  +image: String
+  +rating: Double
+  +experience: String
+  +bio: String
+}
+
+SessionDoctor --> Doctor
+SessionPatient --> LoggedInUser
+
+@enduml

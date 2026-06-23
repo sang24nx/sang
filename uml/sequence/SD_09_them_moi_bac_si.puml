@@ -1,0 +1,47 @@
+@startuml
+title sd Biểu đồ trình tự - Thêm mới bác sĩ
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Quản trị viên\n(Admin)" as AD
+participant "Giao diện Web\n(Dashboard)" as FE
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+
+AD -> FE : 1. Nhấn "Thêm bác sĩ mới"
+activate FE
+FE --> AD : 2. Hiển thị form thêm bác sĩ
+AD -> FE : 3. Nhập họ tên, chuyên khoa, kinh nghiệm, học vấn
+AD -> FE : 4. Upload ảnh đại diện
+AD -> FE : 5. Nhập email và mật khẩu đăng nhập
+AD -> FE : 6. Nhấn "Lưu"
+FE -> FE : 7. Validate dữ liệu đầu vào
+
+alt [Dữ liệu không hợp lệ]
+    FE --> AD : 8. Hiển thị lỗi validate
+else [Dữ liệu hợp lệ]
+    FE -> API : 8. POST /admin/doctors { name, specialty, experience, email, password, imageUrl }
+    activate API
+    API -> DB : 9. Kiểm tra email đã tồn tại chưa
+    activate DB
+    DB --> API : 10. Kết quả kiểm tra
+    deactivate DB
+
+    alt [Email đã tồn tại]
+        API --> FE : 11. 400 - Email đã được sử dụng
+        FE --> AD : 12. Hiển thị thông báo lỗi
+    else [Email chưa tồn tại]
+        API -> DB : 11. DoctorModel.create()
+        activate DB
+        DB --> API : 12. Bác sĩ mới đã lưu
+        deactivate DB
+        API --> FE : 13. 201 Created { doctor }
+        deactivate API
+        FE --> AD : 14. Thông báo thêm bác sĩ thành công
+        FE --> AD : 15. Cập nhật lại danh sách bác sĩ
+    end
+end
+
+deactivate FE
+@enduml

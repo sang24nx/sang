@@ -1,0 +1,13 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Admin nhập từ khóa tìm kiếm]
+    B --> C[Lọc dữ liệu theo tên hoặc chuyên khoa]
+    C --> D{Tìm thấy kết quả?}
+    D -- Không --> E[Hiển thị: Không tìm thấy bác sĩ]
+    E --> F[Xóa từ khóa và thử lại]
+    F --> B
+    D -- Có --> G[Hiển thị danh sách bác sĩ phù hợp]
+    G --> H{Người dùng chọn thao tác?}
+    H -- Xem chi tiết --> I[Xem DoctorDetailScreen]
+    H -- Sửa --> J[Mở form sửa thông tin]
+    H -- Xóa --> K[Xác nhận xóa]
+    I & J & K --> Z([Kết thúc])

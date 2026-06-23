@@ -1,0 +1,33 @@
+@startuml ACT_chatbot_voice
+
+|Người dùng|
+start
+:Ấn nút Mic;
+
+|Android App|
+if (Có quyền RECORD_AUDIO?) then (Có)
+  :startListening(vi-VN);
+  :Hiển thị animation đỏ;
+else (Không)
+  :Xin quyền;
+  if (Chấp nhận?) then (Có)
+    :startListening(vi-VN);
+  else (Từ chối)
+    stop
+  end if
+end if
+
+|SpeechRecognizer|
+:Nhận diện giọng nói;
+:onPartialResults() — hiển thị realtime;
+:onResults() — text cuối cùng;
+
+|Android App|
+:isListening = false;
+:LaunchedEffect trigger;
+:Tự động gửi tin nhắn;
+:Nhận {reply, audioBase64};
+:Phát audio MediaPlayer x2;
+stop
+
+@enduml

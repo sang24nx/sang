@@ -1,0 +1,32 @@
+@startuml SEQ_booking_urgent
+
+actor "Bệnh nhân" as Patient
+participant "ChatbotScreen" as App
+participant "BE Node.js" as BE
+participant "Groq Router" as Router
+participant "BioGPT :5600" as BioGPT
+participant "Groq Answer" as Answer
+participant "gTTS :5700" as TTS
+database "MongoDB" as DB
+
+Patient -> App: "Đau ngực dữ dội, khó thở,\ntên A, SĐT 09xx"
+App -> BE: POST /api/groq/chat
+BE -> Router: Phân tích intent
+Router --> BE: {intent: "BOOK_APPOINTMENT_URGENT",\nspecialtyId: "tim-mach"}
+BE -> Router: Dịch triệu chứng VI → EN
+Router --> BE: "severe chest pain"
+BE -> BioGPT: POST /predict {symptoms}
+BioGPT --> BE: {prediction: "cardiac condition"}
+BE -> DB: DoctorModel.findBySpecialty("tim-mach")
+DB --> BE: doctors[]
+BE -> BE: Chọn bác sĩ rating cao nhất
+BE -> DB: AppointmentModel.create({status: "confirmed"})
+DB --> BE: appointment {id}
+BE -> Answer: Tổng hợp thông báo khẩn cấp
+Answer --> BE: reply
+BE -> TTS: POST /tts {text}
+TTS --> BE: audio base64
+BE --> App: {reply: "🚨 ĐÃ ĐẶT LỊCH KHẨN CẤP!", audioBase64, urgent: true}
+App -> Patient: Bubble đỏ + phát audio
+
+@enduml

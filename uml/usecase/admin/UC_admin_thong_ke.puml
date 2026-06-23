@@ -1,0 +1,27 @@
+@startuml UC_Admin_ThongKe
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Admin" as Admin
+
+rectangle "Thống kê & Dashboard" {
+  usecase "Xem tổng số lịch hẹn" as UC_TotalAppt
+  usecase "Xem lịch hẹn chờ xác nhận" as UC_PendingAppt
+  usecase "Xem tổng số bác sĩ" as UC_TotalDoctor
+  usecase "Xem tổng số chuyên khoa" as UC_TotalSpec
+  usecase "Xem lịch hẹn gần nhất" as UC_RecentAppt
+  usecase "Lọc lịch hẹn theo trạng thái" as UC_FilterAppt
+}
+
+Admin --> UC_TotalAppt
+Admin --> UC_PendingAppt
+Admin --> UC_TotalDoctor
+Admin --> UC_TotalSpec
+Admin --> UC_RecentAppt
+Admin --> UC_FilterAppt
+
+UC_PendingAppt ..> UC_TotalAppt : <<include>>
+UC_RecentAppt ..> UC_FilterAppt : <<include>>
+
+@enduml

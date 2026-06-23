@@ -1,0 +1,25 @@
+@startuml ACT_booking_form
+
+|Bệnh nhân|
+start
+:Ấn "Đặt lịch khám";
+:Mở BookingDialog;
+:Nhập họ tên, SĐT;
+:Chọn ngày & giờ;
+:Nhập lý do khám;
+:Ấn "Xác nhận";
+
+|Hệ thống|
+:Validate form;
+if (Hợp lệ?) then (Có)
+  :POST /api/appointments;
+  :Tạo lịch hẹn (pending);
+  :Hiển thị thành công;
+else (Không)
+  :Hiển thị lỗi validation;
+  |Bệnh nhân|
+  :Sửa lại thông tin;
+end if
+stop
+
+@enduml

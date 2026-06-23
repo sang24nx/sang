@@ -1,0 +1,11 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Admin nhấn vào bác sĩ trong danh sách]
+    B --> C[GET /doctors/:id]
+    C --> D{Tìm thấy?}
+    D -- Không --> E[Hiển thị: Không tìm thấy bác sĩ]
+    D -- Có --> F[Hiển thị DoctorDetailScreen]
+    F --> G[Hiển thị ảnh, tên, chuyên khoa, kinh nghiệm]
+    G --> H[Hiển thị học vấn và tiểu sử]
+    H --> I[Hiển thị đánh giá sao]
+    I --> Z([Kết thúc])
+    E --> Z

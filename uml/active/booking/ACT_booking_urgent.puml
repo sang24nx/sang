@@ -1,0 +1,25 @@
+@startuml ACT_booking_urgent
+
+|Bệnh nhân|
+start
+:Mô tả triệu chứng nguy hiểm;
+
+|Groq AI|
+:Phân tích intent = BOOK_APPOINTMENT_URGENT;
+:Xác định chuyên khoa từ triệu chứng;
+:Dịch triệu chứng VI → EN;
+
+|BioGPT|
+:Dự đoán bệnh từ triệu chứng;
+
+|Hệ thống|
+:Tìm bác sĩ theo chuyên khoa;
+:Chọn bác sĩ rating cao nhất;
+:Tạo lịch hẹn (confirmed ngay);
+:Thông báo khẩn cấp + TTS;
+
+|Bệnh nhân|
+:Nhận thông báo khẩn cấp;
+stop
+
+@enduml

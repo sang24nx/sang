@@ -1,0 +1,39 @@
+@startuml
+title sd Biểu đồ trình tự - Chatbot gợi ý chuyên khoa
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Bệnh nhân" as BN
+participant "Ứng dụng\n(Frontend)" as APP
+participant "Máy chủ API\n(Backend)" as API
+participant "Groq LLM" as LLM
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+
+BN -> APP : 1. Nhập mô tả triệu chứng
+activate APP
+APP -> API : 2. POST /chatbot/suggest { symptoms }
+activate API
+API -> LLM : 3. Phân tích triệu chứng và xác định chuyên khoa
+activate LLM
+LLM --> API : 4. Trả về danh sách chuyên khoa gợi ý
+deactivate LLM
+
+alt [Không xác định được chuyên khoa]
+    API --> APP : 5. Gợi ý khám Nội tổng quát
+    APP --> BN : 6. Hiển thị gợi ý khám tổng quát
+else [Xác định được chuyên khoa]
+    API -> DB : 5. Tìm bác sĩ thuộc chuyên khoa gợi ý
+    activate DB
+    DB --> API : 6. Danh sách bác sĩ phù hợp
+    deactivate DB
+    API --> APP : 7. Trả về chuyên khoa + danh sách bác sĩ
+    deactivate API
+    APP --> BN : 8. Hiển thị gợi ý chuyên khoa + nút đặt lịch
+
+    BN -> APP : 9. Nhấn nút "Đặt lịch ngay"
+    APP --> BN : 10. Chuyển sang màn hình đặt lịch với chuyên khoa đã chọn
+end
+
+deactivate APP
+@enduml

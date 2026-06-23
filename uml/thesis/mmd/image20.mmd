@@ -1,0 +1,17 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Bệnh nhân yêu cầu đặt lịch khám]
+    B --> C[Chatbot hỏi tên bệnh nhân]
+    C --> D[Chatbot hỏi chuyên khoa hoặc bác sĩ]
+    D --> E[Chatbot hỏi ngày và giờ mong muốn]
+    E --> F[Chatbot hỏi lý do khám]
+    F --> G{Đủ thông tin?}
+    G -- Chưa --> H[Chatbot hỏi thêm thông tin còn thiếu]
+    H --> G
+    G -- Đủ --> I[Kiểm tra dữ liệu hợp lệ]
+    I --> J[Gọi POST /appointments]
+    J --> K{Tạo lịch thành công?}
+    K -- Không --> L[Chatbot thông báo lỗi]
+    K -- Có --> M[Chatbot xác nhận lịch hẹn đã đặt]
+    M --> N[Hiển thị thông tin lịch và số thứ tự]
+    N --> Z([Kết thúc])
+    L --> Z

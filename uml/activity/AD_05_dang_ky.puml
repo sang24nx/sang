@@ -1,0 +1,52 @@
+@startuml
+title Sơ đồ hoạt động - Đăng ký tài khoản
+
+|Bệnh nhân|
+start
+:Nhấn "Tạo tài khoản";
+
+|Ứng dụng (Frontend)|
+:Hiển thị form đăng ký;
+
+|Bệnh nhân|
+:Nhập họ tên, số điện thoại, email, mật khẩu;
+:Nhấn "Đăng ký";
+
+|Ứng dụng (Frontend)|
+:Kiểm tra tính hợp lệ của dữ liệu;
+if (Dữ liệu hợp lệ?) then (Có)
+  :Gửi POST /users/register;
+
+  |Hệ thống (Backend)|
+  :Kiểm tra email đã tồn tại trong hệ thống;
+  if (Email đã tồn tại?) then (Có)
+    :Trả về lỗi 400 - Email đã được sử dụng;
+    |Ứng dụng (Frontend)|
+    :Hiển thị thông báo email đã tồn tại;
+    |Bệnh nhân|
+    :Nhập email khác;
+    :Nhấn "Đăng ký";
+    |Ứng dụng (Frontend)|
+    :Kiểm tra tính hợp lệ của dữ liệu;
+  else (Chưa tồn tại)
+    :Mã hoá mật khẩu bằng bcrypt;
+    :Lưu tài khoản mới vào MongoDB;
+    :Trả về 201 Created;
+    |Ứng dụng (Frontend)|
+    :Hiển thị thông báo đăng ký thành công;
+    :Chuyển sang tab Đăng nhập;
+    |Bệnh nhân|
+    :Đăng nhập bằng tài khoản vừa tạo;
+    stop
+  endif
+else (Không hợp lệ)
+  |Ứng dụng (Frontend)|
+  :Hiển thị thông báo lỗi validate;
+  |Bệnh nhân|
+  :Sửa lại thông tin;
+  :Nhập họ tên, số điện thoại, email, mật khẩu;
+  :Nhấn "Đăng ký";
+  |Ứng dụng (Frontend)|
+  :Kiểm tra tính hợp lệ của dữ liệu;
+endif
+@enduml

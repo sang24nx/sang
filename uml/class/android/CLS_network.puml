@@ -1,0 +1,54 @@
+@startuml CLS_network
+
+skinparam classAttributeIconSize 0
+
+interface ApiService {
+  +getSpecialties(): List<Specialty>
+  +getDoctors(): List<Doctor>
+  +getDoctorById(id): Doctor
+  +getAppointmentsByUser(userId): List<Appointment>
+  +createAppointment(body): Appointment
+  +updateAppointmentStatus(id, body): Appointment
+  +groqChat(body): GroqChatResponse
+  +getChatSessions(userId): List<ChatSession>
+  +lookupMedicalResults(phone): List<MedicalResult>
+  +unifiedLogin(body): UnifiedLoginResponse
+}
+
+class RetrofitClient {
+  -CANDIDATE_HOSTS: List<String>
+  -_baseUrl: String
+  -_api: ApiService
+  +api: ApiService
+  +autoDetectHost()
+}
+
+class GroqChatRequest {
+  +messages: List<GroqMessage>
+  +context: GroqContext
+}
+
+class GroqChatResponse {
+  +reply: String
+  +intent: String
+  +urgent: Boolean
+  +audioBase64: String?
+}
+
+class GroqMessage {
+  +role: String
+  +content: String
+}
+
+class GroqContext {
+  +name: String?
+  +phone: String?
+  +userId: String?
+  +sessionId: String?
+}
+
+RetrofitClient --> ApiService
+GroqChatRequest --> GroqMessage
+GroqChatRequest --> GroqContext
+
+@enduml

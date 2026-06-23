@@ -1,0 +1,27 @@
+@startuml UC_Chatbot_Session
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Bệnh nhân" as Patient
+
+rectangle "Quản lý Session Chat" {
+  usecase "Xem danh sách cuộc trò chuyện" as UC_ListSession
+  usecase "Chọn cuộc trò chuyện cũ" as UC_LoadSession
+  usecase "Xem lịch sử tin nhắn" as UC_ViewHistory
+  usecase "Tạo cuộc trò chuyện mới" as UC_NewSession
+  usecase "Xóa cuộc trò chuyện" as UC_DeleteSession
+  usecase "Tự động lưu tin nhắn" as UC_AutoSave
+  usecase "Tự động đặt tiêu đề session" as UC_AutoTitle
+}
+
+Patient --> UC_ListSession
+Patient --> UC_LoadSession
+Patient --> UC_NewSession
+Patient --> UC_DeleteSession
+
+UC_LoadSession ..> UC_ViewHistory : <<include>>
+UC_LoadSession ..> UC_ListSession : <<include>>
+UC_AutoSave ..> UC_AutoTitle : <<include>>
+
+@enduml

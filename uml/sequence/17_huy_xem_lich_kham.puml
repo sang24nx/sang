@@ -1,0 +1,54 @@
+@startuml
+title sd Biểu đồ trình tự - Xem và Hủy lịch khám (Bệnh nhân)
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Bệnh nhân" as BN
+participant "Giao diện Web\n(MyAppointments)" as FE
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+
+== Xem danh sách lịch hẹn ==
+
+BN -> FE : 1. Truy cập trang "Lịch hẹn của tôi"
+activate FE
+FE -> API : 2. GET /appointments/user/:userId
+activate API
+API -> DB : 3. AppointmentModel.find({ userId }).sort({ date: 1 })
+activate DB
+DB --> API : 4. Danh sách lịch hẹn
+deactivate DB
+API --> FE : 5. Trả về JSON[]
+deactivate API
+FE --> BN : 6. Hiển thị danh sách lịch hẹn theo thời gian
+
+== Hủy lịch hẹn ==
+
+BN -> FE : 7. Chọn lịch hẹn cần hủy
+FE --> BN : 8. Hiển thị xác nhận hủy lịch
+BN -> FE : 9. Xác nhận hủy
+
+FE -> API : 10. PATCH /appointments/:id { status: cancelled }
+activate API
+API -> DB : 11. Kiểm tra lịch còn trong trạng thái confirmed không
+activate DB
+DB --> API : 12. Trả về trạng thái hiện tại
+deactivate DB
+
+alt [Lịch đã completed hoặc cancelled]
+    API --> FE : 13. 400 - Không thể hủy lịch này
+    FE --> BN : 14. Hiển thị thông báo không thể hủy
+else [Lịch đang confirmed - có thể hủy]
+    API -> DB : 13. Cập nhật status = cancelled
+    activate DB
+    DB --> API : 14. Cập nhật thành công
+    deactivate DB
+    API --> FE : 15. 200 OK
+    deactivate API
+    FE --> BN : 16. Lịch hẹn đã được hủy thành công
+    FE --> BN : 17. Cập nhật lại danh sách lịch hẹn
+end
+
+deactivate FE
+@enduml

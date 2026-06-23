@@ -1,0 +1,37 @@
+sequenceDiagram
+    actor BN as Bệnh nhân
+    participant FE as Frontend (React)
+    participant API as Backend API
+    participant DB as MongoDB
+
+    BN->>FE: Truy cập trang bác sĩ (/doctors)
+    FE->>API: GET /doctors
+    API->>DB: DoctorModel.findAll()
+    DB-->>API: Danh sách bác sĩ
+    API-->>FE: JSON[]
+    FE-->>BN: Hiển thị danh sách bác sĩ
+
+    BN->>FE: Nhấn "Đặt lịch khám"
+    FE-->>BN: Mở form đặt lịch
+
+    BN->>FE: Điền form (tên, SĐT, ngày, giờ, lý do)
+    BN->>FE: Nhấn "Xác nhận đặt lịch"
+
+    FE->>API: POST /appointments
+
+    API->>API: Kiểm tra lý do có chứa từ khoá khẩn cấp?
+
+    alt Lịch KHẨN CẤP
+        API->>DB: countDocuments({ date, isUrgent: true })
+        DB-->>API: urgentCount
+        API->>DB: shiftQueueNumbers(date, 1)
+        API->>DB: create({ status: confirmed, isUrgent: true })
+    else Lịch THƯỜNG
+        API->>DB: countDocuments({ date })
+        DB-->>API: totalCount
+        API->>DB: create({ status: confirmed, isUrgent: false })
+    end
+
+    DB-->>API: Appointment đã tạo
+    API-->>FE: 201 Created
+    FE-->>BN: Thông báo đặt lịch thành công + số thứ tự hàng đợi

@@ -1,0 +1,12 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Bệnh nhân nhập triệu chứng]
+    B --> C[Groq AI phân tích nội dung]
+    C --> D[Xác định các chuyên khoa phù hợp]
+    D --> E{Tìm thấy chuyên khoa?}
+    E -- Không --> F[Gợi ý khám tổng quát]
+    E -- Có --> G[Trả về danh sách chuyên khoa gợi ý]
+    G --> H[Hiển thị gợi ý kèm nút đặt lịch]
+    H --> I{Người dùng chọn đặt lịch?}
+    I -- Có --> J[Chuyển sang luồng đặt lịch]
+    I -- Không --> Z([Kết thúc])
+    F & J --> Z

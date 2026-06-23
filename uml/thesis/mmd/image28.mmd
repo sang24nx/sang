@@ -1,0 +1,11 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Admin chọn kết quả cần xóa]
+    B --> C[Hiển thị xác nhận xóa]
+    C --> D{Admin xác nhận?}
+    D -- Không --> Z([Hủy - Kết thúc])
+    D -- Có --> E[DELETE /medical-results/:id]
+    E --> F{API thành công?}
+    F -- Không --> G[Hiển thị lỗi]
+    F -- Có --> H[Kết quả bị xóa]
+    H --> I[Cập nhật lại danh sách]
+    I & G --> Z2([Kết thúc])

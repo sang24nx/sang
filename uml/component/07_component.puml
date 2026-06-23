@@ -1,0 +1,97 @@
+@startuml Component Diagram
+title Component Diagram - Kiến trúc hệ thống
+
+skinparam componentStyle rectangle
+
+package "Android App (Jetpack Compose)" {
+  [LoginScreen] as Login
+  [PatientApp] as PatientApp
+  [DoctorDashboard] as DoctorDash
+  [AdminDashboard] as AdminDash
+  [ChatbotScreen] as Chatbot
+  [HomeScreen] as Home
+  [DoctorsScreen] as Doctors
+  [SpecialtiesScreen] as Specs
+  [MyAppointmentsScreen] as Appts
+  [ProfileScreen] as Profile
+  [ResultsLookupScreen] as Results
+  
+  [RetrofitClient] as Retrofit
+  [SpeechRecognizer] as STT
+  [MediaPlayer + TTS] as TTS_Player
+}
+
+package "Backend (Node.js + Express)" {
+  [Auth Routes] as AuthRoutes
+  [Doctor Routes] as DoctorRoutes
+  [Appointment Routes] as ApptRoutes
+  [Groq Chat Routes] as GroqRoutes
+  [Admin Routes] as AdminRoutes
+  [Upload Routes] as UploadRoutes
+  
+  [GroqChatController] as GroqCtrl
+  [AppointmentController] as ApptCtrl
+  [UserController] as UserCtrl
+  [AdminDoctorController] as AdminCtrl
+}
+
+package "AI Services" {
+  [Groq API\n(llama-3.1-8b)] as GroqAPI
+  [BioGPT Service\n(Python:5600)] as BioGPT
+  [gTTS Service\n(Python:5700)] as gTTS
+}
+
+package "Database (MongoDB Atlas)" {
+  database "Users" as DBUsers
+  database "Doctors" as DBDoctors
+  database "Specialties" as DBSpecs
+  database "Appointments" as DBAppts
+  database "MedicalResults" as DBResults
+  database "NewsItems" as DBNews
+  database "ChatSessions" as DBChat
+  database "MedicalQA\n(8571 records)" as DBQA
+}
+
+package "Storage" {
+  folder "uploads/" as Uploads
+}
+
+' Android connections
+Login --> Retrofit
+PatientApp --> Retrofit
+DoctorDash --> Retrofit
+AdminDash --> Retrofit
+Chatbot --> Retrofit
+Chatbot --> STT
+Chatbot --> TTS_Player
+
+' Retrofit to BE
+Retrofit --> AuthRoutes : HTTPS :5443
+Retrofit --> DoctorRoutes
+Retrofit --> ApptRoutes
+Retrofit --> GroqRoutes
+Retrofit --> AdminRoutes
+
+' BE internal
+GroqRoutes --> GroqCtrl
+ApptRoutes --> ApptCtrl
+AuthRoutes --> UserCtrl
+AdminRoutes --> AdminCtrl
+
+' BE to AI
+GroqCtrl --> GroqAPI : API Key
+GroqCtrl --> BioGPT : HTTP :5600
+GroqCtrl --> gTTS : HTTP :5700
+
+' BE to DB
+UserCtrl --> DBUsers
+ApptCtrl --> DBAppts
+GroqCtrl --> DBChat
+GroqCtrl --> DBQA
+AdminCtrl --> DBDoctors
+AdminCtrl --> DBSpecs
+
+' Upload
+UploadRoutes --> Uploads
+
+@enduml

@@ -1,0 +1,73 @@
+@startuml
+title sd Biểu đồ trình tự - Sơ đồ luồng lịch hẹn
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Bác sĩ" as BS
+participant "Cổng bác sĩ\n(Doctor Portal)" as DP
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+actor "Bệnh nhân" as BN
+
+BS -> DP : 1. Đăng nhập cổng bác sĩ
+activate DP
+DP -> API : 2. POST /doctors/login { email, password }
+activate API
+API -> DB : 3. Xác thực tài khoản bác sĩ
+activate DB
+DB --> API : 4. Thông tin bác sĩ
+deactivate DB
+API --> DP : 5. Đăng nhập thành công
+deactivate API
+
+DP -> API : 6. GET /appointments/doctor/:doctorId?date=today
+activate API
+API -> DB : 7. Tìm danh sách lịch hẹn trong ngày
+activate DB
+DB --> API : 8. Danh sách lịch hẹn
+deactivate DB
+API --> DP : 9. Trả về JSON[]
+deactivate API
+DP --> BS : 10. Hiển thị danh sách bệnh nhân theo thứ tự
+
+BS -> DP : 11. Chọn thao tác với lịch hẹn
+
+alt [Xác nhận lịch hẹn]
+    DP -> API : 12. PATCH /appointments/:id { status: confirmed }
+    activate API
+    API -> DB : 13. Cập nhật status = confirmed
+    activate DB
+    DB --> API : 14. Thành công
+    deactivate DB
+    API --> DP : 15. 200 OK
+    deactivate API
+    DP --> BS : 16. Lịch đã xác nhận
+
+else [Hủy lịch hẹn]
+    DP -> API : 12. PATCH /appointments/:id { status: cancelled }
+    activate API
+    API -> DB : 13. Cập nhật status = cancelled
+    activate DB
+    DB --> API : 14. Thành công
+    deactivate DB
+    API --> DP : 15. 200 OK
+    deactivate API
+    DP --> BS : 16. Lịch đã hủy
+
+else [Hoàn thành khám]
+    BS -> DP : 12. Nhập examResult, testResults[], followUpDate
+    DP -> API : 13. PATCH /appointments/:id/complete-exam
+    activate API
+    API -> DB : 14. Lưu kết quả, status = completed, examNotifiedAt = null
+    activate DB
+    DB --> API : 15. Thành công
+    deactivate DB
+    API --> DP : 16. 200 OK
+    deactivate API
+    DP --> BS : 17. Kết quả đã lưu
+    DP --> BN : 18. Thông báo "Có kết quả khám mới" (qua polling 15s)
+end
+
+deactivate DP
+@enduml

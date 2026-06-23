@@ -1,0 +1,66 @@
+@startuml
+title sd Biểu đồ trình tự - Chatbot tư vấn AI
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Bệnh nhân" as BN
+participant "Ứng dụng\n(Frontend)" as APP
+participant "Máy chủ API\n(Backend)" as API
+participant "Groq LLM\n(Router/LLM)" as LLM
+database "RAG MongoDB\n(medicalqas)" as RAG
+participant "BioGPT\n(Port 5600)" as BIO
+participant "gTTS Service\n(Port 5700)" as TTS
+
+BN -> APP : 1. Nhập câu hỏi hoặc sử dụng giọng nói
+activate APP
+APP -> API : 2. POST /chatbot/chat { message }
+activate API
+APP --> BN : 3. Hiển thị "Đang xử lý..."
+
+API -> LLM : 4. Bước 1 - Phân tích intent (Router)
+activate LLM
+LLM --> API : 5. Trả về intent { type, data }
+deactivate LLM
+
+alt [intent = GENERAL - Tư vấn bệnh]
+    API -> RAG : 6. Bước 2 - Tìm kiếm Q&A liên quan (text index)
+    activate RAG
+    RAG --> API : 7. Trả về top-k câu hỏi liên quan
+    deactivate RAG
+    API -> BIO : 8. Bước 4 - Dự đoán bệnh từ triệu chứng
+    activate BIO
+    BIO --> API : 9. Trả về chẩn đoán gợi ý
+    deactivate BIO
+    API -> LLM : 10. Bước 5 - Sinh câu trả lời (context + RAG + BioGPT)
+    activate LLM
+    LLM --> API : 11. Trả về câu trả lời hoàn chỉnh
+    deactivate LLM
+    API -> TTS : 12. Chuyển text thành audio tiếng Việt
+    activate TTS
+    TTS --> API : 13. Trả về file audio MP3
+    deactivate TTS
+    API --> APP : 14. { answer, audioUrl }
+    deactivate API
+    APP --> BN : 15. Hiển thị câu trả lời Markdown + phát audio
+
+else [intent = URGENT - Khẩn cấp]
+    API -> API : 6. Chọn bác sĩ rating cao nhất
+    API -> API : 7. shiftQueueNumbers() - ưu tiên STT
+    API --> APP : 8. Lịch hẹn khẩn cấp đã đặt
+    deactivate API
+    APP --> BN : 9. Xác nhận lịch khẩn cấp và số thứ tự
+
+else [intent = BOOKING - Đặt lịch]
+    API --> APP : 6. Yêu cầu thêm thông tin
+    deactivate API
+    APP --> BN : 7. Chatbot hỏi thông tin đặt lịch
+
+else [intent = LOOKUP - Tra cứu kết quả]
+    API --> APP : 6. Yêu cầu nhập số điện thoại
+    deactivate API
+    APP --> BN : 7. Hiển thị form tra cứu
+end
+
+deactivate APP
+@enduml

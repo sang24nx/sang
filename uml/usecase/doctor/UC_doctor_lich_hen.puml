@@ -1,0 +1,33 @@
+@startuml UC_Doctor_LichHen
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Bác sĩ" as Doctor
+
+rectangle "Quản lý Lịch hẹn (Doctor Portal)" {
+  usecase "Xem danh sách lịch hẹn" as UC_List
+  usecase "Lọc lịch hẹn theo ngày" as UC_Filter
+  usecase "Xem chi tiết lịch hẹn" as UC_Detail
+  usecase "Xác nhận lịch hẹn" as UC_Confirm
+  usecase "Hủy lịch hẹn" as UC_Cancel
+  usecase "Đánh dấu hoàn thành khám" as UC_Complete
+  usecase "Nhập kết quả xét nghiệm" as UC_EnterResult
+}
+
+Doctor --> UC_List
+Doctor --> UC_Filter
+Doctor --> UC_Detail
+Doctor --> UC_Confirm
+Doctor --> UC_Cancel
+Doctor --> UC_Complete
+Doctor --> UC_EnterResult
+
+UC_Filter ..> UC_List : <<include>>
+UC_Detail ..> UC_List : <<include>>
+UC_Confirm ..> UC_Detail : <<include>>
+UC_Cancel ..> UC_Detail : <<include>>
+UC_Complete ..> UC_Detail : <<include>>
+UC_Complete ..> UC_EnterResult : <<extend>>
+
+@enduml

@@ -1,0 +1,30 @@
+@startuml UC_Chatbot_NhapLieu
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Bệnh nhân" as Patient
+
+rectangle "Nhập liệu Chatbot" {
+  usecase "Nhập câu hỏi bằng văn bản" as UC_Text
+  usecase "Ấn nút Mic" as UC_PressMic
+  usecase "Xin quyền RECORD_AUDIO" as UC_Permission
+  usecase "Nhận diện giọng nói (vi-VN)" as UC_STT
+  usecase "Hiển thị text realtime" as UC_Partial
+  usecase "Tự động gửi sau nhận diện" as UC_AutoSend
+  usecase "Dừng nhận diện" as UC_StopListen
+  usecase "Chọn gợi ý nhanh" as UC_QuickSuggest
+}
+
+Patient --> UC_Text
+Patient --> UC_PressMic
+Patient --> UC_StopListen
+Patient --> UC_QuickSuggest
+
+UC_PressMic ..> UC_Permission : <<include>>
+UC_Permission ..> UC_STT : <<include>>
+UC_STT ..> UC_Partial : <<include>>
+UC_STT ..> UC_AutoSend : <<include>>
+UC_QuickSuggest ..> UC_Text : <<extend>>
+
+@enduml

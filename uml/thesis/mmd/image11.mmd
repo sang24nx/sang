@@ -1,0 +1,16 @@
+graph LR
+    classDef actor fill:#f3e8ff,stroke:#7c3aed,stroke-width:2px
+    classDef uc fill:#fef9c3,stroke:#ca8a04,stroke-width:1px,rx:30,ry:30
+    BN["👤 Bệnh nhân"]
+    subgraph SYS["ĐĂNG KÝ TÀI KHOẢN"]
+        UC1(["Nhập thông tin đăng ký"])
+        UC2(["Kiểm tra tính hợp lệ"])
+        UC3(["Lưu tài khoản mới"])
+        UC4(["Đăng nhập"])
+    end
+    BN --> UC1
+    UC1 -. include .-> UC2
+    UC2 -. include .-> UC3
+    BN --> UC4
+    class BN actor
+    class UC1,UC2,UC3,UC4 uc

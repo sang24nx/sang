@@ -1,0 +1,128 @@
+@startuml ER Diagram
+title Entity Relationship Diagram - MongoDB Collections
+
+entity "User" as User {
+  * _id : ObjectId <<PK>>
+  --
+  * name : String
+  * email : String <<unique>>
+  * phone : String
+  * password : String
+  dob : String
+  address : String
+  avatar : String
+  createdAt : Date
+  updatedAt : Date
+}
+
+entity "Doctor" as Doctor {
+  * _id : ObjectId <<PK>>
+  --
+  * id : String <<unique>>
+  * name : String
+  * title : String
+  * specialtyId : String <<FK>>
+  * specialtyName : String
+  * image : String
+  * rating : Number
+  * experience : String
+  education : String[]
+  * bio : String
+  email : String
+  password : String
+  createdAt : Date
+  updatedAt : Date
+}
+
+entity "Specialty" as Specialty {
+  * _id : ObjectId <<PK>>
+  --
+  * id : String <<unique>>
+  * name : String
+  * icon : String
+  * description : String
+  detailedDescription : String
+  services : Service[]
+  image : String
+  createdAt : Date
+  updatedAt : Date
+}
+
+entity "Appointment" as Appointment {
+  * _id : ObjectId <<PK>>
+  --
+  * userId : String <<FK>>
+  doctorId : String <<FK>>
+  * doctorName : String
+  * date : String
+  * time : String
+  * reason : String
+  * status : enum
+  createdAt : Date
+  updatedAt : Date
+}
+
+entity "MedicalResult" as MedicalResult {
+  * _id : ObjectId <<PK>>
+  --
+  * patientName : String
+  * phone : String
+  * testName : String
+  * date : String
+  * status : enum
+  resultUrl : String
+  summary : String
+  createdAt : Date
+  updatedAt : Date
+}
+
+entity "NewsItem" as NewsItem {
+  * _id : ObjectId <<PK>>
+  --
+  * title : String
+  * excerpt : String
+  * content : String
+  * image : String
+  * category : String
+  * date : String
+  * author : String
+  createdAt : Date
+  updatedAt : Date
+}
+
+entity "ChatSession" as ChatSession {
+  * _id : ObjectId <<PK>>
+  --
+  * userId : String <<FK>>
+  * title : String
+  messages : Message[]
+  createdAt : Date
+  updatedAt : Date
+}
+
+entity "ChatHistory" as ChatHistory {
+  * _id : ObjectId <<PK>>
+  --
+  * userId : String <<FK>>
+  messages : Message[]
+  createdAt : Date
+  updatedAt : Date
+}
+
+entity "MedicalQA" as MedicalQA {
+  * _id : ObjectId <<PK>>
+  --
+  * question : String <<text index>>
+  * answer : String
+  createdAt : Date
+  updatedAt : Date
+}
+
+' Relationships
+User ||--o{ Appointment : "đặt lịch"
+User ||--o{ ChatSession : "có"
+User ||--o{ ChatHistory : "có"
+Doctor ||--o{ Appointment : "nhận lịch"
+Specialty ||--o{ Doctor : "thuộc"
+
+@enduml

@@ -1,0 +1,26 @@
+flowchart LR
+    subgraph BN["Bệnh nhân"]
+        A1[Nhập câu hỏi hoặc dùng giọng nói]
+        A2[Nhận câu trả lời và nghe audio]
+    end
+    subgraph APP["Ứng dụng"]
+        B1[Gửi văn bản đến backend]
+        B2[Hiển thị typing indicator]
+        B3[Hiển thị câu trả lời dạng Markdown]
+        B4[Phát file audio]
+    end
+    subgraph BE["Backend - Pipeline 5 bước"]
+        C1[Bước 1: Groq Router - Phân tích intent]
+        C2[Bước 2: Fetch Data - Lấy dữ liệu liên quan]
+        C3[Bước 3: RAG - Truy xuất Q&A y tế]
+        C4[Bước 4: BioGPT - Dự đoán bệnh]
+        C5[Bước 5: Groq LLM - Sinh câu trả lời]
+    end
+    subgraph TTS["gTTS Service"]
+        D1[Chuyển text thành audio tiếng Việt]
+    end
+    A1 --> B1 --> C1 --> C2 --> C3 --> C4 --> C5
+    B1 --> B2
+    C5 --> D1 --> B4
+    C5 --> B3
+    B3 & B4 --> A2

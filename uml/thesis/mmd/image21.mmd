@@ -1,0 +1,16 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Bệnh nhân nhấn Tạo tài khoản]
+    B --> C[Hiển thị form đăng ký]
+    C --> D[Nhập họ tên, SĐT, email, mật khẩu]
+    D --> E{Dữ liệu hợp lệ?}
+    E -- Không --> F[Hiển thị thông báo lỗi]
+    F --> D
+    E -- Có --> G[POST /users/register]
+    G --> H{Email đã tồn tại?}
+    H -- Có --> I[Thông báo: Email đã được sử dụng]
+    I --> D
+    H -- Không --> J[Hash password bcrypt]
+    J --> K[Lưu tài khoản vào MongoDB]
+    K --> L[Thông báo đăng ký thành công]
+    L --> M[Chuyển sang tab Đăng nhập]
+    M --> Z([Kết thúc])

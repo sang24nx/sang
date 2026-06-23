@@ -1,0 +1,53 @@
+@startuml
+title Sơ đồ hoạt động - Thêm mới bác sĩ
+
+|Quản trị viên|
+start
+:Mở trang Quản lý bác sĩ;
+:Nhấn "Thêm bác sĩ mới";
+
+|Ứng dụng (Frontend)|
+:Hiển thị form thêm bác sĩ;
+
+|Quản trị viên|
+:Nhập họ tên, chuyên khoa, kinh nghiệm, học vấn;
+:Upload ảnh đại diện;
+:Nhập email và mật khẩu đăng nhập;
+:Nhấn "Lưu";
+
+|Ứng dụng (Frontend)|
+:Kiểm tra dữ liệu bắt buộc;
+if (Dữ liệu hợp lệ?) then (Có)
+  :Gửi POST /admin/doctors;
+
+  |Hệ thống (Backend)|
+  :Kiểm tra email đã tồn tại chưa;
+  if (Email đã tồn tại?) then (Có)
+    :Trả về lỗi 400;
+    |Ứng dụng (Frontend)|
+    :Hiển thị thông báo lỗi;
+    |Quản trị viên|
+    :Nhập email khác;
+    :Nhấn "Lưu";
+    |Ứng dụng (Frontend)|
+    :Kiểm tra dữ liệu bắt buộc;
+  else (Chưa tồn tại)
+    :Lưu hồ sơ bác sĩ vào MongoDB;
+    :Trả về 201 Created;
+    |Ứng dụng (Frontend)|
+    :Hiển thị thông báo thêm thành công;
+    :Cập nhật lại danh sách bác sĩ;
+    |Quản trị viên|
+    :Xem bác sĩ mới trong danh sách;
+    stop
+  endif
+else (Không hợp lệ)
+  |Ứng dụng (Frontend)|
+  :Hiển thị thông báo lỗi validate;
+  |Quản trị viên|
+  :Sửa lại thông tin;
+  :Nhấn "Lưu";
+  |Ứng dụng (Frontend)|
+  :Kiểm tra dữ liệu bắt buộc;
+endif
+@enduml

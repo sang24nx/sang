@@ -1,0 +1,63 @@
+@startuml CLS_schemas
+
+skinparam classAttributeIconSize 0
+
+class UserSchema {
+  +name: String
+  +email: String <<unique>>
+  +phone: String
+  -password: String
+  +avatar: String?
+  +createdAt: Date
+}
+
+class DoctorSchema {
+  +id: String <<unique>>
+  +name: String
+  +title: String
+  +specialtyId: String
+  +specialtyName: String
+  +image: String
+  +rating: Number
+  +experience: String
+  +education: String[]
+  +bio: String
+  +email: String?
+  -password: String?
+}
+
+class SpecialtySchema {
+  +id: String <<unique>>
+  +name: String
+  +icon: String
+  +description: String
+  +services: Service[]
+  +image: String?
+}
+
+class AppointmentSchema {
+  +userId: String
+  +doctorId: String
+  +doctorName: String
+  +date: String
+  +time: String
+  +reason: String
+  +status: enum[pending,confirmed,cancelled,completed]
+  +createdAt: Date
+}
+
+class MedicalResultSchema {
+  +patientName: String
+  +phone: String
+  +testName: String
+  +date: String
+  +status: enum[pending,ready]
+  +resultUrl: String?
+  +summary: String?
+}
+
+SpecialtySchema "1" --> "0..*" DoctorSchema
+UserSchema "1" --> "0..*" AppointmentSchema
+DoctorSchema "1" --> "0..*" AppointmentSchema
+
+@enduml

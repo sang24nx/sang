@@ -1,0 +1,30 @@
+@startuml CLS_worker
+
+skinparam classAttributeIconSize 0
+
+class AppointmentReminderWorker {
+  +doWork(): Result
+  +schedule(context, userId)
+  +cancel(context, userId)
+}
+
+class NotificationHelper {
+  +createChannels(context)
+  +showReminderNotification(context, doctorName, time)
+  +showAppointmentNotification(context, title, message, id)
+}
+
+class Appointment {
+  +id: String
+  +doctorName: String
+  +date: String
+  +time: String
+  +reason: String
+  +status: String
+  +createdAt: String
+}
+
+AppointmentReminderWorker --> NotificationHelper
+AppointmentReminderWorker --> Appointment : kiểm tra
+
+@enduml

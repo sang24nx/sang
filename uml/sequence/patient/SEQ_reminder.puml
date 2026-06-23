@@ -1,0 +1,25 @@
+@startuml SEQ_reminder
+
+participant "WorkManager" as WM
+participant "ReminderWorker" as Worker
+participant "BE Node.js" as BE
+database "MongoDB" as DB
+participant "NotificationHelper" as Notif
+actor "Bệnh nhân" as Patient
+
+WM -> Worker: doWork() mỗi 30 phút
+Worker -> BE: GET /api/appointments/user/{userId}
+BE -> DB: AppointmentDoc.find({userId})
+DB --> BE: appointments[]
+BE --> Worker: appointments[]
+Worker -> Worker: Lọc status = "confirmed"
+loop Mỗi lịch confirmed
+  Worker -> Worker: diff = apptTime - now
+  alt 55–65 phút trước giờ khám
+    Worker -> Notif: showReminderNotification(doctorName, time)
+    Notif -> Patient: 🔔 "Nhắc lịch khám lúc [giờ]"
+  end
+end
+Worker --> WM: Result.success()
+
+@enduml

@@ -1,0 +1,31 @@
+@startuml ACT_auth_register
+
+|Bệnh nhân|
+start
+:Ấn "Đăng ký";
+:Nhập họ tên, SĐT, email,\nngày sinh, địa chỉ, mật khẩu;
+:Ấn "Tạo tài khoản";
+
+|Hệ thống|
+:Validate các trường bắt buộc;
+if (Hợp lệ?) then (Có)
+  :Kiểm tra email tồn tại;
+  if (Email đã dùng?) then (Có)
+    :Báo lỗi "Email đã tồn tại";
+    |Bệnh nhân|
+    :Nhập email khác;
+  else (Không)
+    :bcrypt.hash(password);
+    :Lưu User vào MongoDB;
+    :Thông báo thành công;
+    |Bệnh nhân|
+    :Quay lại LoginScreen;
+  end if
+else (Không)
+  :Hiển thị lỗi validation;
+  |Bệnh nhân|
+  :Sửa lại thông tin;
+end if
+stop
+
+@enduml

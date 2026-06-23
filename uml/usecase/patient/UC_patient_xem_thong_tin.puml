@@ -1,0 +1,34 @@
+@startuml UC_Patient_XemThongTin
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Bệnh nhân" as Patient
+
+rectangle "Xem thông tin bệnh viện" {
+  usecase "Xem danh sách chuyên khoa" as UC_ListSpec
+  usecase "Xem chi tiết chuyên khoa" as UC_DetailSpec
+  usecase "Xem danh sách bác sĩ" as UC_ListDoctor
+  usecase "Lọc bác sĩ theo chuyên khoa" as UC_FilterDoctor
+  usecase "Xem chi tiết bác sĩ" as UC_DetailDoctor
+  usecase "Xem tin tức y tế" as UC_News
+  usecase "Xem chi tiết bài viết" as UC_NewsDetail
+  usecase "Xem bản đồ bệnh viện" as UC_Map
+}
+
+Patient --> UC_ListSpec
+Patient --> UC_DetailSpec
+Patient --> UC_ListDoctor
+Patient --> UC_FilterDoctor
+Patient --> UC_DetailDoctor
+Patient --> UC_News
+Patient --> UC_NewsDetail
+Patient --> UC_Map
+
+UC_DetailSpec ..> UC_ListSpec : <<include>>
+UC_DetailSpec ..> UC_FilterDoctor : <<extend>>
+UC_FilterDoctor ..> UC_ListDoctor : <<include>>
+UC_DetailDoctor ..> UC_ListDoctor : <<include>>
+UC_NewsDetail ..> UC_News : <<include>>
+
+@enduml

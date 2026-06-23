@@ -1,0 +1,35 @@
+@startuml
+title Sơ đồ hoạt động - Đặt lịch khẩn cấp
+
+|Bệnh nhân|
+start
+:Mô tả triệu chứng nguy hiểm qua Chatbot;
+
+|Hệ thống (Backend)|
+:Groq Router phát hiện intent = URGENT;
+:Tìm bác sĩ có rating cao nhất còn trực;
+if (Tìm thấy bác sĩ phù hợp?) then (Có)
+  :Lấy ngày giờ hiện tại làm thời gian khám;
+  :Đẩy số thứ tự lịch thường lên 1 vị trí;
+  :Tạo lịch hẹn: isUrgent=true, status=confirmed;
+  :Gán queueNumber ưu tiên = 1;
+
+  |Cơ sở dữ liệu|
+  :Lưu lịch hẹn khẩn cấp vào MongoDB;
+
+  |Hệ thống (Backend)|
+  :Sinh câu trả lời xác nhận bằng Groq LLM;
+  :Gọi gTTS tạo audio xác nhận;
+
+  |Bệnh nhân|
+  :Nhận thông báo lịch khẩn cấp đã đặt;
+  :Xem số thứ tự ưu tiên và tên bác sĩ;
+  stop
+else (Không)
+  |Hệ thống (Backend)|
+  :Thông báo không có bác sĩ trực lúc này;
+  |Bệnh nhân|
+  :Nhận gợi ý đến phòng cấp cứu trực tiếp;
+  stop
+endif
+@enduml

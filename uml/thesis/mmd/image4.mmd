@@ -1,0 +1,28 @@
+graph LR
+    classDef actor fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px
+    classDef uc fill:#ecfdf5,stroke:#059669,stroke-width:1px,rx:30,ry:30
+    BN["👤 Bệnh nhân"]
+    BS["👨‍⚕️ Bác sĩ"]
+    AD["🔑 Admin"]
+    subgraph SYS["HỆ THỐNG QUẢN LÝ BỆNH VIỆN"]
+        direction TB
+        UC1(["Đăng ký / Đăng nhập"])
+        UC2(["Đặt lịch khám qua app"])
+        UC3(["Đặt lịch khẩn cấp"])
+        UC4(["Tra cứu kết quả xét nghiệm"])
+        UC5(["Xem thông tin bệnh viện"])
+        UC6(["Tư vấn chatbot AI"])
+        UC7(["Xem và hủy lịch hẹn"])
+        UC8(["Xác nhận lịch hẹn"])
+        UC9(["Đánh dấu hoàn thành khám"])
+        UC10(["Quản lý bác sĩ"])
+        UC11(["Quản lý chuyên khoa"])
+        UC12(["Quản lý tin tức"])
+        UC13(["Quản lý kết quả xét nghiệm"])
+        UC14(["Xem thống kê hệ thống"])
+    end
+    BN --> UC1 & UC2 & UC3 & UC4 & UC5 & UC6 & UC7
+    BS --> UC8 & UC9
+    AD --> UC10 & UC11 & UC12 & UC13 & UC14
+    class BN,BS,AD actor
+    class UC1,UC2,UC3,UC4,UC5,UC6,UC7,UC8,UC9,UC10,UC11,UC12,UC13,UC14 uc

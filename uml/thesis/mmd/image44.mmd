@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph USER["Người dùng (Admin / Bệnh nhân)"]
+        A1[Chọn chuyên khoa từ danh sách]
+    end
+    subgraph FE["Frontend"]
+        B1[GET /specialties/:id]
+        B2[Hiển thị SpecialtyDetailScreen]
+        B3[Render tên và mô tả]
+        B4[Render danh sách dịch vụ]
+        B5[Hiển thị danh sách bác sĩ thuộc chuyên khoa]
+    end
+    subgraph API["Backend API"]
+        C1{Tìm thấy chuyên khoa?}
+        C2[Trả về thông tin chi tiết]
+        C3[404 Not Found]
+    end
+    A1 --> B1 --> C1
+    C1 -- Có --> C2 --> B2 --> B3 --> B4 --> B5
+    C1 -- Không --> C3 --> B2

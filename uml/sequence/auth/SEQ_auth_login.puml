@@ -1,0 +1,37 @@
+@startuml SEQ_auth_login
+
+actor "Người dùng" as User
+participant "LoginScreen" as App
+participant "BE Node.js" as BE
+database "MongoDB" as DB
+
+User -> App: Nhập email + mật khẩu
+User -> App: Ấn "Đăng nhập"
+App -> BE: POST /api/admin/unified-login\n{email, password}
+BE -> BE: Kiểm tra Admin credentials
+alt Là Admin
+  BE --> App: {role: "admin"}
+  App -> User: Navigate → AdminDashboard
+else
+  BE -> DB: DoctorDoc.findOne({email})
+  DB --> BE: doctor | null
+  alt Là Bác sĩ
+    BE -> BE: Verify password
+    BE --> App: {role: "doctor", doctor}
+    App -> User: Navigate → DoctorDashboard
+  else
+    BE -> DB: UserDoc.findOne({email})
+    DB --> BE: user | null
+    alt Là Bệnh nhân
+      BE -> BE: Verify password
+      BE --> App: {role: "patient", user}
+      App -> App: saveSession(SharedPreferences)
+      App -> User: Navigate → PatientApp
+    else
+      BE --> App: 401
+      App -> User: Hiển thị lỗi
+    end
+  end
+end
+
+@enduml

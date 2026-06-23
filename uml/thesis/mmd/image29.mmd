@@ -1,0 +1,15 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Admin nhấn Thêm kết quả XN]
+    B --> C[Nhập tên bệnh nhân và số điện thoại]
+    C --> D[Chọn tên xét nghiệm và ngày]
+    D --> E[Upload file PDF kết quả]
+    E --> F[Nhập tóm tắt kết quả]
+    F --> G{Đủ thông tin bắt buộc?}
+    G -- Không --> H[Hiển thị lỗi validate]
+    H --> C
+    G -- Có --> I[POST /medical-results]
+    I --> J{API thành công?}
+    J -- Không --> K[Hiển thị lỗi server]
+    J -- Có --> L[Kết quả mới được lưu - status pending]
+    L --> M[Cập nhật danh sách]
+    M & K --> Z([Kết thúc])

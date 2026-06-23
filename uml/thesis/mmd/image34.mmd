@@ -1,0 +1,22 @@
+flowchart LR
+    subgraph BN["Bệnh nhân"]
+        A1[Yêu cầu đặt lịch khám]
+        A2[Cung cấp thông tin qua hội thoại]
+        A3[Xác nhận thông tin]
+    end
+    subgraph CB["Chatbot Pipeline"]
+        B1[Router: intent = BOOKING]
+        B2[Hỏi tên bệnh nhân]
+        B3[Hỏi chuyên khoa và bác sĩ]
+        B4[Hỏi ngày giờ và lý do]
+        B5[Tổng hợp và xác nhận thông tin]
+    end
+    subgraph API["Backend API"]
+        C1[POST /appointments]
+        C2[Gán queueNumber và status]
+        C3[Lưu vào MongoDB]
+    end
+    A1 --> B1 --> B2 --> A2
+    A2 --> B3 --> B4 --> B5 --> A3
+    A3 --> C1 --> C2 --> C3
+    C3 --> B5

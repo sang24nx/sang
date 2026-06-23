@@ -1,0 +1,53 @@
+@startuml
+title sd Biểu đồ trình tự - Đặt lịch khám
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Bệnh nhân" as BN
+participant "Giao diện Web\n(Frontend)" as FE
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+
+BN -> FE : 1. Truy cập trang đặt lịch khám
+activate FE
+FE -> API : 2. GET /doctors
+activate API
+API -> DB : 3. DoctorModel.find()
+activate DB
+DB --> API : 4. Danh sách bác sĩ
+deactivate DB
+API --> FE : 5. Trả về JSON danh sách bác sĩ
+deactivate API
+FE --> BN : 6. Hiển thị danh sách bác sĩ
+
+BN -> FE : 7. Chọn bác sĩ, nhấn "Đặt lịch"
+FE --> BN : 8. Hiển thị form BookingModal
+BN -> FE : 9. Nhập ngày, giờ, lý do khám
+BN -> FE : 10. Nhấn "Xác nhận đặt lịch"
+FE -> API : 11. POST /appointments { doctorId, date, time, reason }
+activate API
+API -> API : 12. Kiểm tra từ khoá khẩn cấp trong lý do
+
+alt [Lý do chứa từ khoá khẩn cấp]
+    API -> DB : 13. shiftQueueNumbers() - đẩy STT lịch thường
+    activate DB
+    DB --> API : 14. Cập nhật thành công
+    deactivate DB
+    API -> DB : 15. AppointmentModel.create(isUrgent=true, status=confirmed)
+    activate DB
+    DB --> API : 16. Lịch hẹn ưu tiên đã tạo
+    deactivate DB
+else [Lịch khám thông thường]
+    API -> DB : 13. AppointmentModel.create(isUrgent=false, status=confirmed)
+    activate DB
+    DB --> API : 14. Lịch hẹn đã tạo
+    deactivate DB
+end
+
+API --> FE : 17. 201 Created { appointment }
+deactivate API
+FE --> BN : 18. Hiển thị xác nhận đặt lịch thành công
+
+deactivate FE
+@enduml

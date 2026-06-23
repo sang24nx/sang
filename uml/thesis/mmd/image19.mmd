@@ -1,0 +1,17 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Bệnh nhân xem danh sách bác sĩ]
+    B --> C[Chọn bác sĩ và nhấn Đặt lịch]
+    C --> D[Điền form: ngày, giờ, lý do khám]
+    D --> E{Dữ liệu hợp lệ?}
+    E -- Không --> F[Hiển thị thông báo lỗi]
+    F --> D
+    E -- Có --> G{Lý do chứa từ khoá khẩn cấp?}
+    G -- Có --> H[isUrgent = true, ưu tiên STT]
+    G -- Không --> I[isUrgent = false, STT thường]
+    H & I --> J[POST /appointments]
+    J --> K{API thành công?}
+    K -- Không --> L[Hiển thị lỗi server]
+    K -- Có --> M[Lịch hẹn được tạo - status confirmed]
+    M --> N[Thông báo đặt lịch thành công]
+    N --> Z([Kết thúc])
+    L --> Z

@@ -1,0 +1,15 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Admin nhấn Thêm bác sĩ]
+    B --> C[Điền thông tin bác sĩ]
+    C --> D[Upload ảnh đại diện]
+    D --> E[Nhập email và mật khẩu đăng nhập]
+    E --> F{Thông tin hợp lệ?}
+    F -- Không --> G[Hiển thị lỗi]
+    G --> C
+    F -- Có --> H[POST /admin/doctors]
+    H --> I{API thành công?}
+    I -- Không --> J[Hiển thị lỗi server]
+    I -- Có --> K[Bác sĩ mới được tạo]
+    K --> L[Cập nhật lại danh sách]
+    L --> Z([Kết thúc])
+    J --> Z

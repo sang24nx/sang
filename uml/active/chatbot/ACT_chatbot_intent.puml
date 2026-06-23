@@ -1,0 +1,40 @@
+@startuml ACT_chatbot_intent
+
+|Android App|
+start
+:Nhận tin nhắn từ người dùng;
+:POST /api/groq/chat;
+
+|BE Node.js|
+:Groq Router phân tích intent;
+
+if (Intent?) then (GENERAL + triệu chứng)
+  :Dịch VI → EN;
+  fork
+    :RAG Search MongoDB;
+  fork again
+    :BioGPT predict;
+  end fork
+  :Groq Answer + context;
+else if (Intent?) then (NEED_DOCTORS)
+  :Fetch bác sĩ từ DB;
+  :Groq Answer;
+else if (Intent?) then (BOOK_APPOINTMENT)
+  :Fetch bác sĩ từ DB;
+  :Xử lý đặt lịch thường;
+else if (Intent?) then (BOOK_APPOINTMENT_URGENT)
+  :Chọn bác sĩ tốt nhất;
+  :Tạo lịch confirmed ngay;
+else (LOOKUP_RESULTS)
+  :Tra cứu kết quả XN;
+end if
+
+fork
+  :gTTS tạo audio;
+fork again
+  :Lưu ChatSession;
+end fork
+:Trả về {reply, audioBase64};
+stop
+
+@enduml

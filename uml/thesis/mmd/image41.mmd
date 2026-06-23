@@ -1,0 +1,21 @@
+flowchart LR
+    subgraph AD["Admin"]
+        A1[Nhấn Thêm chuyên khoa]
+        A2[Nhập tên, mô tả, icon]
+        A3[Thêm danh sách dịch vụ]
+    end
+    subgraph FE["Frontend"]
+        B1[Hiển thị form thêm chuyên khoa]
+        B2[Validate dữ liệu]
+        B3[POST /specialties]
+    end
+    subgraph API["Backend API"]
+        C1{Tên chuyên khoa đã tồn tại?}
+        C2[Lưu chuyên khoa vào MongoDB]
+        C3[Trả về 201 Created]
+        C4[Trả về lỗi: Đã tồn tại]
+    end
+    A1 --> B1 --> A2 --> A3 --> B2
+    B2 -- hợp lệ --> B3 --> C1
+    C1 -- Chưa --> C2 --> C3
+    C1 -- Rồi --> C4 --> B1

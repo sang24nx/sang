@@ -1,0 +1,24 @@
+flowchart LR
+    subgraph BN["Bệnh nhân"]
+        A1[Chọn bác sĩ và nhấn Đặt lịch]
+        A2[Điền form đặt lịch]
+        A3[Nhận thông báo thành công]
+    end
+    subgraph FE["Frontend React"]
+        B1[Hiển thị BookingModal]
+        B2[Validate dữ liệu đầu vào]
+        B3[POST /appointments]
+        B4[Hiển thị kết quả]
+    end
+    subgraph API["Backend API"]
+        C1[Kiểm tra thông tin bắt buộc]
+        C2{Lý do khẩn cấp?}
+        C3[Xử lý lịch thường]
+        C4[Xử lý lịch khẩn cấp]
+        C5[Tạo appointment trong MongoDB]
+    end
+    A1 --> B1 --> A2 --> B2
+    B2 -- hợp lệ --> B3 --> C1 --> C2
+    C2 -- Không --> C3 --> C5
+    C2 -- Có --> C4 --> C5
+    C5 --> B4 --> A3

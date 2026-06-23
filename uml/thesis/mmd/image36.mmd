@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph AD["Admin"]
+        A1[Nhập từ khóa tìm kiếm]
+        A2[Xem kết quả tìm kiếm]
+    end
+    subgraph FE["Frontend"]
+        B1[Filter dữ liệu trên client]
+        B2[Hoặc GET /doctors?search=keyword]
+        B3[Render danh sách kết quả]
+    end
+    subgraph API["Backend API"]
+        C1[Tìm kiếm theo tên hoặc chuyên khoa]
+        C2[Trả về danh sách phù hợp]
+    end
+    A1 --> B1
+    B1 -- client search --> B3
+    A1 --> B2 --> C1 --> C2 --> B3
+    B3 --> A2

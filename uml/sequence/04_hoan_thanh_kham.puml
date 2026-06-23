@@ -1,0 +1,83 @@
+@startuml
+title sd Biểu đồ trình tự - Hoàn thành khám và thông báo kết quả
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Bác sĩ" as BS
+actor "Bệnh nhân" as BN
+participant "Cổng bác sĩ\n(Doctor Portal)" as DP
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+participant "Giao diện BN\n(MyAppointments)" as FE
+
+BS -> DP : 1. Đăng nhập cổng bác sĩ
+activate DP
+DP -> API : 2. POST /doctors/login
+activate API
+API -> DB : 3. DoctorModel.findByEmail() + bcrypt.compare()
+activate DB
+DB --> API : 4. Thông tin bác sĩ
+deactivate DB
+API --> DP : 5. Trả về { doctor }
+deactivate API
+DP --> BS : 6. Vào trang quản lý lịch hẹn
+
+BS -> DP : 7. Xem danh sách lịch hẹn trong ngày
+DP -> API : 8. GET /appointments/doctor/:doctorId
+activate API
+API -> DB : 9. AppointmentModel.find({ doctorId, date })
+activate DB
+DB --> API : 10. Danh sách lịch hẹn
+deactivate DB
+API --> DP : 11. Trả về JSON[]
+deactivate API
+
+BS -> DP : 12. Nhấn "Hoàn thành khám"
+DP --> BS : 13. Hiển thị form nhập kết quả
+BS -> DP : 14. Điền examResult, testResults[], followUpDate
+BS -> DP : 15. Nhấn "Lưu kết quả"
+
+DP -> API : 16. PATCH /appointments/:id/complete-exam
+activate API
+API -> DB : 17. Cập nhật: status=completed, examNotifiedAt=null
+activate DB
+DB --> API : 18. Appointment đã cập nhật
+deactivate DB
+
+loop [Mỗi xét nghiệm trong testResults[]]
+    API -> DB : 19. MedicalResultModel.create({ status: ready })
+    activate DB
+    DB --> API : 20. Kết quả XN đã lưu
+    deactivate DB
+end
+
+API --> DP : 21. 200 OK
+deactivate API
+DP --> BS : 22. Thông báo lưu kết quả thành công
+
+note over BN, FE : Frontend bệnh nhân poll mỗi 15 giây
+
+FE -> API : 23. GET /appointments/user/:userId/new-results
+activate API
+API -> DB : 24. Tìm appointments status=completed & examNotifiedAt=null
+activate DB
+DB --> API : 25. Danh sách lịch có kết quả mới
+deactivate DB
+API --> FE : 26. Trả về Appointment[]
+deactivate API
+
+alt [Có kết quả khám mới]
+    FE --> BN : 27. Hiển thị banner "Bạn có kết quả khám mới!"
+    FE -> API : 28. POST /appointments/:id/mark-result-notified
+    activate API
+    API -> DB : 29. Cập nhật examNotifiedAt = now
+    activate DB
+    DB --> API : 30. Đã đánh dấu
+    deactivate DB
+    API --> FE : 31. 200 OK
+    deactivate API
+else [Chưa có kết quả mới]
+    FE -> FE : 27. Chờ 15 giây và poll lại
+end
+@enduml

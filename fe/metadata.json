@@ -1,0 +1,7 @@
+{
+  "name": "HMUH Portal - Bệnh viện Đại học Y Hà Nội",
+  "description": "Cổng thông tin và đặt lịch khám trực tuyến Bệnh viện Đại học Y Hà Nội",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}

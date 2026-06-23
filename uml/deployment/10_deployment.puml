@@ -1,0 +1,64 @@
+@startuml Deployment Diagram
+title Deployment Diagram - Môi trường triển khai
+
+node "Máy tính Developer\n(Windows)" as DevPC {
+  node "Node.js Server\n:5000 (HTTP)\n:5443 (HTTPS)" as NodeServer {
+    artifact "be/src/server.ts" as Server
+    artifact "mkcert SSL Cert" as SSL
+  }
+  
+  node "Python Services" as PythonServices {
+    artifact "BioGPT Service\n:5600" as BioGPTSvc {
+      artifact "microsoft/BioGPT\n(~1.5GB model)" as BioGPTModel
+    }
+    artifact "gTTS Service\n:5700" as gTTSSvc
+  }
+  
+  folder "uploads/" as UploadFolder
+  folder "be/certs/" as CertsFolder
+}
+
+node "MongoDB Atlas\n(Cloud)" as MongoDB {
+  database "hospital_db" as HospitalDB {
+    collections "users\ndoctors\nspecialties\nappointments\nmedicalresults\nnews\nchatsessions\nmedicalqas" as Collections
+  }
+}
+
+node "Groq Cloud API" as GroqCloud {
+  artifact "llama-3.1-8b-instant" as LlamaModel
+}
+
+node "Google TTS\n(Internet)" as GoogleTTS {
+  artifact "gTTS API" as gTTSAPI
+}
+
+node "Android Emulator\n(10.0.2.2 → localhost)" as Emulator {
+  artifact "chatbotdatlichkham.apk" as APK
+}
+
+node "Android Device\n(192.168.1.x)" as Device {
+  artifact "chatbotdatlichkham.apk" as APK2
+}
+
+' Connections
+NodeServer --> MongoDB : MongoDB Atlas URI\n(TLS/SSL)
+NodeServer --> GroqCloud : HTTPS\n(API Key)
+NodeServer --> PythonServices : HTTP localhost
+gTTSSvc --> GoogleTTS : HTTPS\n(gTTS library)
+
+Emulator --> NodeServer : HTTPS :5443\n(10.0.2.2)
+Device --> NodeServer : HTTPS :5443\n(192.168.1.3)
+
+note bottom of DevPC
+  Khởi động:
+  1. npm run dev (BE)
+  2. python biogpt_service/server.py
+  3. python be/scripts/tts_service.py
+end note
+
+note bottom of MongoDB
+  Free Tier M0
+  Connection: mongodb+srv://...
+end note
+
+@enduml

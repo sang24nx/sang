@@ -1,0 +1,52 @@
+@startuml CLS_controllers
+
+skinparam classAttributeIconSize 0
+
+class AppointmentController {
+  +getAll(req, res)
+  +getByUser(req, res)
+  +getById(req, res)
+  +create(req, res)
+  +updateStatus(req, res)
+  +delete(req, res)
+}
+
+class UserController {
+  +register(req, res)
+  +login(req, res)
+  +getById(req, res)
+  +update(req, res)
+}
+
+class AdminController {
+  +unifiedLogin(req, res)
+  +createDoctor(req, res)
+  +updateDoctor(req, res)
+  +deleteDoctor(req, res)
+}
+
+class DoctorController {
+  +getAll(req, res)
+  +getById(req, res)
+  +findBySpecialty(req, res)
+  +updateProfile(req, res)
+}
+
+class AppointmentSchema {
+  +status: enum
+}
+
+class UserSchema {
+  +email: String
+}
+
+class DoctorSchema {
+  +specialtyId: String
+}
+
+AppointmentController --> AppointmentSchema
+UserController --> UserSchema
+AdminController --> DoctorSchema
+DoctorController --> DoctorSchema
+
+@enduml

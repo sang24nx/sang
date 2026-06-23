@@ -1,0 +1,27 @@
+@startuml UC_Patient_XacThuc
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Bệnh nhân" as Patient
+
+rectangle "Xác thực" {
+  usecase "Đăng ký tài khoản" as UC_Register
+  usecase "Nhập thông tin cá nhân" as UC_FillInfo
+  usecase "Đăng nhập" as UC_Login
+  usecase "Chỉnh sửa thông tin cá nhân" as UC_EditProfile
+  usecase "Đổi mật khẩu" as UC_ChangePass
+  usecase "Đăng xuất" as UC_Logout
+  usecase "Khôi phục session" as UC_RestoreSession
+}
+
+Patient --> UC_Register
+Patient --> UC_Login
+Patient --> UC_EditProfile
+Patient --> UC_ChangePass
+Patient --> UC_Logout
+
+UC_Register ..> UC_FillInfo : <<include>>
+UC_RestoreSession ..> UC_Login : <<extend>>
+
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+title sd Biểu đồ trình tự - Nhắc lịch khám tự động (WorkManager)
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+participant "WorkManager\n(Nền - Android)" as WM
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+participant "Hệ thống\nThông báo (Android)" as NOTIF
+actor "Bệnh nhân" as BN
+
+WM -> WM : 1. Lên lịch chạy mỗi 30 phút
+activate WM
+WM -> API : 2. GET /appointments/user/:userId?status=confirmed
+activate API
+API -> DB : 3. Tìm lịch hẹn đã confirmed của người dùng
+activate DB
+DB --> API : 4. Danh sách lịch hẹn
+deactivate DB
+API --> WM : 5. Trả về JSON[]
+deactivate API
+
+alt [Không có lịch hẹn nào]
+    WM -> WM : 6. Chờ 30 phút rồi chạy lại
+else [Có lịch hẹn]
+    WM -> WM : 6. Lọc lịch hẹn trong vòng 1 giờ tới
+    alt [Không có lịch trong 1 giờ tới]
+        WM -> WM : 7. Chờ 30 phút rồi chạy lại
+    else [Có lịch trong 1 giờ tới]
+        WM -> WM : 7. Tạo nội dung thông báo
+        WM -> NOTIF : 8. Gửi Notification "Nhắc lịch khám"
+        activate NOTIF
+        NOTIF --> BN : 9. Hiển thị thông báo trên thiết bị
+        deactivate NOTIF
+        WM -> WM : 10. Đánh dấu đã nhắc cho lịch này
+        WM -> WM : 11. Chờ 30 phút rồi chạy lại
+    end
+end
+
+deactivate WM
+@enduml

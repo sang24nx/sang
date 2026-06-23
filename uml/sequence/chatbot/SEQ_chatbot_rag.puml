@@ -1,0 +1,41 @@
+@startuml SEQ_chatbot_rag
+
+actor "Người dùng" as User
+participant "Android App" as App
+participant "BE Node.js" as BE
+participant "Groq Router" as Router
+participant "Groq Translate" as Translate
+participant "Groq Answer" as Answer
+participant "BioGPT :5600" as BioGPT
+participant "gTTS :5700" as TTS
+database "MedicalQA" as QA
+database "ChatSession" as Session
+
+User -> App: "tôi bị đau bụng, buồn nôn 2 ngày"
+App -> BE: POST /api/groq/chat\n{messages, context}
+BE -> Router: Phân tích intent
+Router --> BE: {intent: "GENERAL"}
+BE -> Translate: Dịch VI → EN
+Translate --> BE: "stomach pain, nausea"
+group RAG search
+  BE -> QA: AND search keywords
+  QA --> BE: 3 Q&A liên quan
+end
+group BioGPT predict
+  BE -> BioGPT: POST /predict {symptoms}
+  BioGPT --> BE: {prediction: "gastritis"}
+end
+BE -> Answer: System prompt + RAG + BioGPT
+Answer --> BE: reply tiếng Việt
+group Tạo audio
+  BE -> TTS: POST /tts {text}
+  TTS --> BE: MP3 base64
+end
+group Lưu session
+  BE -> Session: Lưu messages
+  Session --> BE: OK
+end
+BE --> App: {reply, audioBase64}
+App -> User: Hiển thị text + phát audio
+
+@enduml

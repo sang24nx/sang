@@ -1,0 +1,12 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Admin chọn bác sĩ cần xóa]
+    B --> C[Hiển thị hộp thoại xác nhận xóa]
+    C --> D{Admin xác nhận?}
+    D -- Không --> Z([Hủy - Kết thúc])
+    D -- Có --> E[DELETE /admin/doctors/:id]
+    E --> F{API thành công?}
+    F -- Không --> G[Hiển thị lỗi mạng hoặc server]
+    F -- Có --> H[Bác sĩ bị xóa khỏi hệ thống]
+    H --> I[Cập nhật lại danh sách]
+    I --> Z2([Kết thúc])
+    G --> Z2

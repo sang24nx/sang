@@ -1,0 +1,14 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Admin chọn bác sĩ cần sửa]
+    B --> C[Mở form sửa với dữ liệu hiện tại]
+    C --> D[Chỉnh sửa thông tin]
+    D --> E{Dữ liệu hợp lệ?}
+    E -- Không --> F[Hiển thị lỗi validate]
+    F --> D
+    E -- Có --> G[PUT /admin/doctors/:id]
+    G --> H{API thành công?}
+    H -- Không --> I[Hiển thị lỗi mạng hoặc server]
+    H -- Có --> J[Thông tin bác sĩ được cập nhật]
+    J --> K[Cập nhật lại danh sách]
+    K --> Z([Kết thúc])
+    I --> Z

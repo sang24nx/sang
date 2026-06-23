@@ -1,0 +1,91 @@
+@startuml UC00 - Tổng quan
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Bệnh nhân" as Patient
+actor "Bác sĩ" as Doctor
+actor "Admin" as Admin
+actor "Groq AI" as AI
+actor "BioGPT" as BioGPT
+
+rectangle "Hệ thống Chatbot Bệnh viện" {
+
+  package "Xác thực" {
+    usecase "Đăng ký / Đăng nhập" as UC_Auth
+    usecase "Đăng xuất" as UC_Logout
+  }
+
+  package "Thông tin bệnh viện" {
+    usecase "Xem bác sĩ & chuyên khoa" as UC_Info
+    usecase "Xem tin tức y tế" as UC_News
+    usecase "Xem bản đồ bệnh viện" as UC_Map
+  }
+
+  package "Đặt lịch khám" {
+    usecase "Đặt lịch qua Form" as UC_BookForm
+    usecase "Đặt lịch qua Chatbot" as UC_BookChat
+    usecase "Đặt lịch Khẩn cấp" as UC_Urgent
+    usecase "Quản lý lịch hẹn" as UC_ManageAppt
+  }
+
+  package "Chatbot AI" {
+    usecase "Tư vấn sức khỏe (RAG+BioGPT)" as UC_Advise
+    usecase "Nhận diện giọng nói" as UC_Voice
+    usecase "Text-to-Speech" as UC_TTS
+    usecase "Quản lý session chat" as UC_Session
+  }
+
+  package "Tra cứu kết quả XN" {
+    usecase "Tra cứu qua Form" as UC_ResultForm
+    usecase "Tra cứu qua Chatbot" as UC_ResultChat
+  }
+
+  package "Doctor Portal" {
+    usecase "Quản lý lịch hẹn bác sĩ" as UC_DoctorAppt
+    usecase "Nhập kết quả XN" as UC_DoctorResult
+  }
+
+  package "Admin Dashboard" {
+    usecase "Quản lý Bác sĩ" as UC_AdminDoctor
+    usecase "Quản lý Lịch hẹn" as UC_AdminAppt
+    usecase "Quản lý Chuyên khoa" as UC_AdminSpec
+    usecase "Quản lý Tin tức" as UC_AdminNews
+    usecase "Quản lý Kết quả XN" as UC_AdminResult
+    usecase "Xem thống kê" as UC_Stats
+  }
+}
+
+Patient --> UC_Auth
+Patient --> UC_Info
+Patient --> UC_News
+Patient --> UC_Map
+Patient --> UC_BookForm
+Patient --> UC_BookChat
+Patient --> UC_Urgent
+Patient --> UC_ManageAppt
+Patient --> UC_Advise
+Patient --> UC_Voice
+Patient --> UC_TTS
+Patient --> UC_Session
+Patient --> UC_ResultForm
+Patient --> UC_ResultChat
+
+Doctor --> UC_Auth
+Doctor --> UC_DoctorAppt
+Doctor --> UC_DoctorResult
+
+Admin --> UC_Auth
+Admin --> UC_AdminDoctor
+Admin --> UC_AdminAppt
+Admin --> UC_AdminSpec
+Admin --> UC_AdminNews
+Admin --> UC_AdminResult
+Admin --> UC_Stats
+
+AI --> UC_Advise
+AI --> UC_BookChat
+AI --> UC_Urgent
+BioGPT --> UC_Advise
+
+@enduml

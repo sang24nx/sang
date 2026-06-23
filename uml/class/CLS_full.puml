@@ -1,0 +1,355 @@
+@startuml CLS_full
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+
+' ═══════════════════════════════════════════════════════
+' ANDROID APP
+' ═══════════════════════════════════════════════════════
+
+package "Android App" {
+
+  package "Session Management" {
+    abstract class AppSession
+    class "AppSession.None" as SessionNone
+    class "AppSession.Admin" as SessionAdmin
+    class "AppSession.DoctorSession" as SessionDoctor {
+      +doctor: Doctor
+    }
+    class "AppSession.PatientSession" as SessionPatient {
+      +user: LoggedInUser
+    }
+
+    AppSession <|-- SessionNone
+    AppSession <|-- SessionAdmin
+    AppSession <|-- SessionDoctor
+    AppSession <|-- SessionPatient
+
+    class LoggedInUser {
+      +id: String
+      +name: String
+      +email: String
+      +phone: String
+    }
+  }
+
+  package "Data Models" {
+    class Doctor {
+      +id: String
+      +name: String
+      +title: String
+      +specialtyId: String
+      +specialtyName: String
+      +image: String
+      +rating: Double
+      +experience: String
+      +bio: String
+      +education: List<String>
+    }
+
+    class Appointment {
+      +id: String
+      +doctorName: String
+      +date: String
+      +time: String
+      +reason: String
+      +status: String
+      +createdAt: String
+    }
+
+    class ChatMessage {
+      +text: String
+      +isBot: Boolean
+      +isUrgent: Boolean
+    }
+
+    class ChatSession {
+      +id: String
+      +title: String
+      +preview: String
+      +messageCount: Int
+      +updatedAt: String
+    }
+
+    class MedicalResult {
+      +id: String
+      +patientName: String
+      +phone: String
+      +testName: String
+      +date: String
+      +status: String
+      +summary: String
+    }
+
+    class Specialty {
+      +id: String
+      +name: String
+      +icon: String
+      +description: String
+    }
+  }
+
+  package "Networking" {
+    interface ApiService {
+      +getSpecialties(): List<Specialty>
+      +getDoctors(): List<Doctor>
+      +getDoctorById(id): Doctor
+      +getAppointmentsByUser(userId): List<Appointment>
+      +createAppointment(body): Appointment
+      +updateAppointmentStatus(id, body): Appointment
+      +groqChat(body): GroqChatResponse
+      +getChatSessions(userId): List<ChatSession>
+      +lookupMedicalResults(phone): List<MedicalResult>
+      +unifiedLogin(body): UnifiedLoginResponse
+      +registerUser(body): SafeUser
+      +updateUser(id, body): SafeUser
+    }
+
+    class RetrofitClient {
+      -CANDIDATE_HOSTS: List<String>
+      -_baseUrl: String
+      -_api: ApiService
+      +api: ApiService
+      +autoDetectHost()
+    }
+
+    class GroqChatRequest {
+      +messages: List<GroqMessage>
+      +context: GroqContext
+    }
+
+    class GroqChatResponse {
+      +reply: String
+      +intent: String
+      +urgent: Boolean
+      +audioBase64: String?
+    }
+
+    class GroqMessage {
+      +role: String
+      +content: String
+    }
+
+    class GroqContext {
+      +name: String?
+      +phone: String?
+      +userId: String?
+      +sessionId: String?
+    }
+
+    class UnifiedLoginResponse {
+      +role: String
+      +message: String
+      +doctor: Doctor?
+      +user: SafeUser?
+    }
+
+    class SafeUser {
+      +id: String
+      +name: String
+      +email: String
+      +phone: String
+    }
+  }
+
+  package "Background Services" {
+    class AppointmentReminderWorker {
+      +doWork(): Result
+      +schedule(context, userId)
+      +cancel(context, userId)
+    }
+
+    class NotificationHelper {
+      +createChannels(context)
+      +showReminderNotification(context, doctorName, time)
+      +showAppointmentNotification(context, title, message, id)
+    }
+  }
+}
+
+' ═══════════════════════════════════════════════════════
+' BACKEND NODE.JS
+' ═══════════════════════════════════════════════════════
+
+package "Backend Node.js" {
+
+  package "MongoDB Schemas" {
+    class UserSchema {
+      +name: String
+      +email: String <<unique>>
+      +phone: String
+      -password: String
+      +avatar: String?
+      +dob: String?
+      +address: String?
+      +createdAt: Date
+      +updatedAt: Date
+    }
+
+    class DoctorSchema {
+      +id: String <<unique>>
+      +name: String
+      +title: String
+      +specialtyId: String
+      +specialtyName: String
+      +image: String
+      +rating: Number
+      +experience: String
+      +education: String[]
+      +bio: String
+      +email: String?
+      -password: String?
+      +createdAt: Date
+    }
+
+    class SpecialtySchema {
+      +id: String <<unique>>
+      +name: String
+      +icon: String
+      +description: String
+      +detailedDescription: String
+      +services: Service[]
+      +image: String?
+    }
+
+    class AppointmentSchema {
+      +userId: String
+      +doctorId: String
+      +doctorName: String
+      +date: String
+      +time: String
+      +reason: String
+      +status: enum[pending,confirmed,cancelled,completed]
+      +createdAt: Date
+      +updatedAt: Date
+    }
+
+    class MedicalResultSchema {
+      +patientName: String
+      +phone: String
+      +testName: String
+      +date: String
+      +status: enum[pending,ready]
+      +resultUrl: String?
+      +summary: String?
+      +createdAt: Date
+    }
+
+    class NewsSchema {
+      +title: String
+      +excerpt: String
+      +content: String
+      +image: String
+      +category: String
+      +date: String
+      +author: String
+    }
+
+    class ChatSessionSchema {
+      +userId: String
+      +title: String
+      +messages: MessageSchema[]
+      +createdAt: Date
+      +updatedAt: Date
+    }
+
+    class MessageSchema {
+      +role: enum[user,assistant]
+      +content: String
+      +timestamp: Date
+    }
+
+    class MedicalQASchema {
+      +question: String <<text index>>
+      +answer: String
+    }
+  }
+
+  package "Controllers" {
+    class GroqChatController {
+      -groq: Groq
+      -MODEL: String
+      +groqChat(req, res)
+      -ragSearch(query, topK): String
+      -biogptPredict(symptomsEn): String?
+      -fetchContextData(intent, params): String
+      -executeBooking(params, urgent, userId): String
+      -checkBioGPT(): Boolean
+      -cleanResponse(text): String
+    }
+
+    class AppointmentController {
+      +getAll(req, res)
+      +getByUser(req, res)
+      +getById(req, res)
+      +create(req, res)
+      +updateStatus(req, res)
+      +delete(req, res)
+    }
+
+    class UserController {
+      +register(req, res)
+      +login(req, res)
+      +getById(req, res)
+      +update(req, res)
+    }
+
+    class DoctorController {
+      +getAll(req, res)
+      +getById(req, res)
+      +findBySpecialty(req, res)
+      +updateProfile(req, res)
+    }
+
+    class AdminController {
+      +unifiedLogin(req, res)
+      +createDoctor(req, res)
+      +updateDoctor(req, res)
+      +deleteDoctor(req, res)
+    }
+  }
+}
+
+' ═══════════════════════════════════════════════════════
+' RELATIONSHIPS — Android internal
+' ═══════════════════════════════════════════════════════
+
+SessionDoctor --> Doctor
+SessionPatient --> LoggedInUser
+RetrofitClient --> ApiService
+GroqChatRequest --> GroqMessage
+GroqChatRequest --> GroqContext
+UnifiedLoginResponse --> Doctor
+UnifiedLoginResponse --> SafeUser
+AppointmentReminderWorker --> NotificationHelper
+AppointmentReminderWorker --> Appointment
+
+' ═══════════════════════════════════════════════════════
+' RELATIONSHIPS — Backend internal
+' ═══════════════════════════════════════════════════════
+
+SpecialtySchema "1" --> "0..*" DoctorSchema : has
+UserSchema "1" --> "0..*" AppointmentSchema : books
+DoctorSchema "1" --> "0..*" AppointmentSchema : handles
+ChatSessionSchema "1" *-- "0..*" MessageSchema : contains
+
+GroqChatController --> ChatSessionSchema : lưu lịch sử
+GroqChatController --> MedicalQASchema : RAG search
+GroqChatController --> AppointmentSchema : tạo lịch hẹn
+AppointmentController --> AppointmentSchema
+UserController --> UserSchema
+DoctorController --> DoctorSchema
+AdminController --> DoctorSchema
+AdminController --> SpecialtySchema
+
+' ═══════════════════════════════════════════════════════
+' RELATIONSHIPS — Android ↔ Backend (qua API)
+' ═══════════════════════════════════════════════════════
+
+ApiService ..> AppointmentSchema : REST API
+ApiService ..> UserSchema : REST API
+ApiService ..> DoctorSchema : REST API
+ApiService ..> ChatSessionSchema : REST API
+
+@enduml

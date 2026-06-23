@@ -1,0 +1,42 @@
+@startuml ACT_auth_login
+
+|Android App|
+start
+:Đọc SharedPreferences;
+if (Có session?) then (Có)
+  :Navigate theo role;
+  stop
+else (Không)
+  :Hiển thị LoginScreen;
+end if
+
+|Người dùng|
+:Nhập email + mật khẩu;
+:Ấn "Đăng nhập";
+
+|BE Node.js|
+if (Là Admin?) then (Có)
+  :Trả về role: admin;
+else (Không)
+  if (Là Bác sĩ?) then (Có)
+    :Verify password;
+    :Trả về role: doctor;
+  else (Không)
+    if (Là Bệnh nhân?) then (Có)
+      :Verify password;
+      :Trả về role: patient;
+    else (Không)
+      :Trả về 401;
+      |Android App|
+      :Hiển thị lỗi;
+      stop
+    end if
+  end if
+end if
+
+|Android App|
+:saveSession(SharedPreferences);
+:Navigate theo role;
+stop
+
+@enduml

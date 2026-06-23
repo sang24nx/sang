@@ -1,0 +1,33 @@
+@startuml ACT_booking_chatbot
+
+|Bệnh nhân|
+start
+:Nhập yêu cầu đặt lịch;
+
+|Groq AI|
+:Phân tích intent = BOOK_APPOINTMENT;
+:Hỏi thông tin còn thiếu;
+
+|Bệnh nhân|
+:Cung cấp tên, SĐT, bác sĩ, ngày, giờ;
+
+|Groq AI|
+if (Đủ thông tin?) then (Có)
+  :Xác nhận thông tin;
+  |Bệnh nhân|
+  if (Xác nhận?) then (Có)
+    |Hệ thống|
+    :Tạo lịch hẹn (pending);
+    :Thông báo thành công + TTS;
+  else (Không)
+    :Hủy bỏ;
+    stop
+  end if
+else (Chưa đủ)
+  :Hỏi thêm thông tin;
+  |Bệnh nhân|
+  :Bổ sung thông tin;
+end if
+stop
+
+@enduml

@@ -1,0 +1,21 @@
+@startuml SEQ_results_lookup
+
+actor "Bệnh nhân" as Patient
+participant "ResultsLookupScreen" as App
+participant "BE Node.js" as BE
+database "MongoDB" as DB
+
+Patient -> App: Nhập số điện thoại
+Patient -> App: Ấn "Tra cứu"
+App -> BE: GET /api/medical-results/lookup\n?phone=09xx
+BE -> DB: MedicalResultDoc.find({phone})
+DB --> BE: results[]
+alt Có kết quả
+  BE --> App: [{testName, date, status, summary}]
+  App -> Patient: Hiển thị danh sách kết quả
+else Không có
+  BE --> App: []
+  App -> Patient: "Không tìm thấy kết quả"
+end
+
+@enduml

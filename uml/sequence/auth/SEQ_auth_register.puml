@@ -1,0 +1,22 @@
+@startuml SEQ_auth_register
+
+actor "Bệnh nhân" as Patient
+participant "RegisterScreen" as App
+participant "BE Node.js" as BE
+database "MongoDB" as DB
+
+Patient -> App: Ấn "Đăng ký"
+App -> App: Hiển thị RegisterScreen
+Patient -> App: Nhập họ tên, SĐT, email,\nngày sinh, địa chỉ, mật khẩu
+Patient -> App: Ấn "Tạo tài khoản"
+App -> App: Validate các trường bắt buộc
+App -> BE: POST /api/users/register\n{name, email, phone, password, dob, address}
+BE -> DB: UserDoc.findOne({email})
+DB --> BE: null
+BE -> BE: bcrypt.hash(password)
+BE -> DB: UserDoc.create({...})
+DB --> BE: user {id, name, email, phone}
+BE --> App: 201 {user}
+App -> Patient: "✅ Đăng ký thành công!\nVui lòng đăng nhập."
+
+@enduml

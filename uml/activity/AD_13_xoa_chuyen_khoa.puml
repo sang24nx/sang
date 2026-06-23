@@ -1,0 +1,43 @@
+@startuml
+title Sơ đồ hoạt động - Xóa chuyên khoa
+
+|Quản trị viên|
+start
+:Chọn chuyên khoa cần xóa;
+:Nhấn "Xóa";
+
+|Ứng dụng (Frontend)|
+:Hiển thị hộp thoại xác nhận xóa;
+
+|Quản trị viên|
+if (Xác nhận xóa?) then (Có)
+  |Ứng dụng (Frontend)|
+  :Gửi DELETE /specialties/:id;
+
+  |Hệ thống (Backend)|
+  :Kiểm tra còn bác sĩ trực thuộc chuyên khoa;
+  if (Còn bác sĩ trực thuộc?) then (Có)
+    :Trả về lỗi 400 - Vẫn còn bác sĩ;
+    |Ứng dụng (Frontend)|
+    :Hiển thị cảnh báo không thể xóa;
+    |Quản trị viên|
+    :Chuyển bác sĩ sang chuyên khoa khác trước;
+    stop
+  else (Không)
+    :Xóa chuyên khoa khỏi MongoDB;
+    :Trả về 200 OK;
+    |Ứng dụng (Frontend)|
+    :Hiển thị thông báo xóa thành công;
+    :Cập nhật lại danh sách chuyên khoa;
+    |Quản trị viên|
+    :Xác nhận chuyên khoa đã bị xóa;
+    stop
+  endif
+else (Hủy)
+  |Ứng dụng (Frontend)|
+  :Đóng hộp thoại xác nhận;
+  |Quản trị viên|
+  :Quay lại danh sách chuyên khoa;
+  stop
+endif
+@enduml

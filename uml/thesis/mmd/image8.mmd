@@ -1,0 +1,13 @@
+graph LR
+    classDef actor fill:#dcfce7,stroke:#16a34a,stroke-width:2px
+    classDef uc fill:#fef9c3,stroke:#ca8a04,stroke-width:1px,rx:30,ry:30
+    BS["👨‍⚕️ Bác sĩ"]
+    subgraph SYS["QUẢN LÝ LỊCH HẸN"]
+        UC1(["Xem danh sách lịch hẹn"])
+        UC2(["Xác nhận lịch hẹn"])
+        UC3(["Hủy lịch hẹn"])
+        UC4(["Đánh dấu hoàn thành khám"])
+    end
+    BS --> UC1 & UC2 & UC3 & UC4
+    class BS actor
+    class UC1,UC2,UC3,UC4 uc

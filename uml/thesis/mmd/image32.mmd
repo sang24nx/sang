@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph BN["Bệnh nhân"]
+        A1[Mô tả triệu chứng nguy hiểm]
+        A2[Nhận xác nhận lịch khẩn cấp]
+    end
+    subgraph CB["Chatbot"]
+        B1[Phát hiện intent = URGENT]
+        B2[Thông báo đang đặt lịch ưu tiên]
+    end
+    subgraph API["Backend API"]
+        C1[Chọn bác sĩ rating cao nhất]
+        C2[Kiểm tra lịch khẩn cấp trong ngày]
+        C3[ShiftQueueNumbers - đẩy lịch thường lên]
+        C4[Tạo lịch: isUrgent=true, status=confirmed]
+    end
+    subgraph DB["MongoDB"]
+        D1[Lưu appointment với queueNumber ưu tiên]
+    end
+    A1 --> B1 --> B2 --> C1 --> C2 --> C3 --> C4 --> D1 --> A2

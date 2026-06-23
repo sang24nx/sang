@@ -1,0 +1,33 @@
+@startuml UC_Patient_AI_Health
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Bệnh nhân" as Patient
+
+rectangle "Tư vấn sức khỏe AI" {
+
+  usecase "Tư vấn sức khỏe" as UC_Main
+
+  usecase "Nhập triệu chứng" as UC_Symptom
+  usecase "Gửi giọng nói" as UC_Voice
+  usecase "Nhận phản hồi AI" as UC_Response
+  usecase "Gợi ý bệnh lý" as UC_Predict
+  usecase "Đề xuất chuyên khoa phù hợp" as UC_Specialty
+  usecase "Đề xuất đặt lịch khám" as UC_Booking
+  usecase "Lưu lịch sử hội thoại" as UC_History
+
+}
+
+Patient --> UC_Main
+
+UC_Main ..> UC_Symptom : <<include>>
+UC_Main ..> UC_Response : <<include>>
+UC_Main ..> UC_Predict : <<include>>
+UC_Main ..> UC_Specialty : <<include>>
+
+UC_Voice ..> UC_Symptom : <<extend>>
+UC_Booking ..> UC_Response : <<extend>>
+UC_History ..> UC_Main : <<extend>>
+
+@enduml

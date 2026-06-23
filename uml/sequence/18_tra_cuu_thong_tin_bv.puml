@@ -1,0 +1,56 @@
+@startuml
+title sd Biểu đồ trình tự - Tra cứu thông tin bệnh viện
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Bệnh nhân" as BN
+participant "Giao diện Web\n(Frontend)" as FE
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+
+BN -> FE : 1. Truy cập trang chủ bệnh viện
+activate FE
+
+FE -> API : 2. GET /specialties
+activate API
+API -> DB : 3. SpecialtyModel.find()
+activate DB
+DB --> API : 4. Danh sách chuyên khoa
+deactivate DB
+API --> FE : 5. Trả về JSON[]
+deactivate API
+
+FE -> API : 6. GET /doctors?limit=6
+activate API
+API -> DB : 7. DoctorModel.find().sort({ rating: -1 })
+activate DB
+DB --> API : 8. Bác sĩ nổi bật
+deactivate DB
+API --> FE : 9. Trả về JSON[]
+deactivate API
+
+FE -> API : 10. GET /news?limit=3
+activate API
+API -> DB : 11. NewsModel.find().sort({ createdAt: -1 })
+activate DB
+DB --> API : 12. Tin tức mới nhất
+deactivate DB
+API --> FE : 13. Trả về JSON[]
+deactivate API
+
+FE --> BN : 14. Hiển thị trang chủ: chuyên khoa, bác sĩ, tin tức
+
+BN -> FE : 15. Chọn xem chi tiết chuyên khoa
+FE -> API : 16. GET /specialties/:id
+activate API
+API -> DB : 17. Tìm chuyên khoa và bác sĩ trực thuộc
+activate DB
+DB --> API : 18. Chi tiết chuyên khoa + danh sách bác sĩ
+deactivate DB
+API --> FE : 19. Trả về dữ liệu
+deactivate API
+FE --> BN : 20. Hiển thị SpecialtyDetailScreen
+
+deactivate FE
+@enduml

@@ -1,0 +1,55 @@
+sequenceDiagram
+    actor BS as Bác sĩ
+    actor BN as Bệnh nhân
+    participant DP as Doctor Portal
+    participant API as Backend API
+    participant DB as MongoDB
+    participant FE as MyAppointments (FE)
+
+    BS->>DP: Đăng nhập cổng bác sĩ
+    DP->>API: POST /doctors/login
+    API->>DB: DoctorModel.findByEmail() + bcrypt.compare()
+    DB-->>API: Doctor record
+    API-->>DP: { doctor }
+    DP-->>BS: Vào trang danh sách lịch hẹn
+
+    BS->>DP: Xem danh sách lịch hẹn trong ngày
+    DP->>API: GET /appointments/doctor/:doctorId
+    API->>DB: AppointmentModel.findByDoctor()
+    DB-->>API: Danh sách lịch hẹn
+    API-->>DP: JSON[]
+
+    BS->>DP: Nhấn "Hoàn thành khám"
+    DP-->>BS: Hiện form nhập kết quả
+
+    BS->>DP: Điền examResult, testResults, followUpDate
+    BS->>DP: Nhấn "Lưu kết quả"
+
+    DP->>API: PATCH /appointments/:id/complete-exam
+
+    API->>DB: completeExam() — lưu kết quả, examNotifiedAt = null, status = completed
+    DB-->>API: Updated appointment
+
+    API->>API: Xác định patientName & phone
+
+    loop Mỗi kết quả xét nghiệm
+        API->>DB: MedicalResultModel.create({ status: ready })
+    end
+
+    DB-->>API: OK
+    API-->>DP: 200 OK
+    DP-->>BS: Thông báo lưu thành công
+
+    Note over BN,FE: Frontend bệnh nhân poll mỗi 15 giây
+
+    FE->>API: GET /appointments/user/:userId/new-results
+    API->>DB: findNewExamResultsByUser() — status=completed & examNotifiedAt=null
+    DB-->>API: [appointment có kết quả mới]
+    API-->>FE: Appointment[]
+
+    FE-->>BN: Banner "Bạn có kết quả khám mới!" + highlight lịch
+
+    FE->>API: POST /appointments/:id/mark-result-notified
+    API->>DB: markExamNotified() — set examNotifiedAt = now
+    DB-->>API: OK
+    API-->>FE: Đã đánh dấu

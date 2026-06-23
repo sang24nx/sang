@@ -1,0 +1,51 @@
+@startuml
+title Sơ đồ hoạt động - Sửa thông tin chuyên khoa
+
+|Quản trị viên|
+start
+:Chọn chuyên khoa cần sửa;
+:Nhấn "Sửa";
+
+|Hệ thống (Backend)|
+:Lấy thông tin chuyên khoa (GET /specialties/:id);
+
+|Cơ sở dữ liệu|
+:Truy vấn SpecialtyModel.findById();
+:Trả về dữ liệu chuyên khoa;
+
+|Ứng dụng (Frontend)|
+:Hiển thị form với dữ liệu hiện tại;
+
+|Quản trị viên|
+:Chỉnh sửa tên, mô tả, icon hoặc dịch vụ;
+:Nhấn "Lưu thay đổi";
+
+|Ứng dụng (Frontend)|
+:Kiểm tra dữ liệu mới;
+if (Dữ liệu hợp lệ?) then (Có)
+  :Gửi PUT /specialties/:id;
+
+  |Hệ thống (Backend)|
+  :Cập nhật dữ liệu trong MongoDB;
+
+  |Cơ sở dữ liệu|
+  :SpecialtyModel.findByIdAndUpdate();
+  :Lưu thay đổi thành công;
+
+  |Ứng dụng (Frontend)|
+  :Hiển thị thông báo cập nhật thành công;
+  :Làm mới thông tin chuyên khoa;
+
+  |Quản trị viên|
+  :Xem thông tin chuyên khoa đã cập nhật;
+  stop
+else (Không hợp lệ)
+  |Ứng dụng (Frontend)|
+  :Hiển thị thông báo lỗi;
+  |Quản trị viên|
+  :Sửa lại thông tin;
+  :Nhấn "Lưu thay đổi";
+  |Ứng dụng (Frontend)|
+  :Kiểm tra dữ liệu mới;
+endif
+@enduml

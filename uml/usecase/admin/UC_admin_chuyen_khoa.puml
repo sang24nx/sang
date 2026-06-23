@@ -1,0 +1,27 @@
+@startuml UC_Admin_ChuyenKhoa
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Admin" as Admin
+
+rectangle "Quản lý Chuyên khoa" {
+  usecase "Xem danh sách chuyên khoa" as UC_List
+  usecase "Xem chi tiết chuyên khoa" as UC_Detail
+  usecase "Thêm chuyên khoa mới" as UC_Add
+  usecase "Sửa thông tin chuyên khoa" as UC_Edit
+  usecase "Quản lý danh sách dịch vụ" as UC_Services
+  usecase "Xóa chuyên khoa" as UC_Delete
+}
+
+Admin --> UC_List
+Admin --> UC_Detail
+Admin --> UC_Add
+Admin --> UC_Edit
+Admin --> UC_Delete
+
+UC_Add ..> UC_Services : <<include>>
+UC_Edit ..> UC_Services : <<extend>>
+UC_Detail ..> UC_List : <<include>>
+
+@enduml

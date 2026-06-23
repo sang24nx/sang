@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph AD["Admin"]
+        A1[Chọn bác sĩ cần sửa]
+        A2[Chỉnh sửa thông tin trong form]
+        A3[Nhấn Lưu thay đổi]
+    end
+    subgraph FE["Frontend"]
+        B1[Hiển thị form với dữ liệu hiện tại]
+        B2[Validate dữ liệu mới]
+        B3[PUT /admin/doctors/:id]
+    end
+    subgraph API["Backend API"]
+        C1[Kiểm tra bác sĩ tồn tại]
+        C2[Cập nhật thông tin trong MongoDB]
+        C3[Trả về bác sĩ đã cập nhật]
+    end
+    A1 --> B1 --> A2 --> A3 --> B2
+    B2 -- hợp lệ --> B3 --> C1 --> C2 --> C3
+    C3 --> B1

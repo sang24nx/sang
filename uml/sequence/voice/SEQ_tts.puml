@@ -1,0 +1,29 @@
+@startuml SEQ_tts
+
+participant "BE Node.js" as BE
+participant "gTTS :5700" as gTTS
+participant "Android App" as App
+participant "MediaPlayer" as Player
+participant "Android TTS" as AndroidTTS
+actor "Người dùng" as User
+
+BE -> gTTS: POST /tts {text: reply}
+gTTS --> BE: MP3 bytes
+BE -> BE: Buffer → base64
+BE --> App: {reply, audioBase64}
+App -> App: Decode base64 → bytes
+App -> App: Ghi file tạm .mp3
+App -> Player: setDataSource(tempFile)
+App -> Player: playbackParams.speed = 2.0f
+App -> Player: start()
+App -> User: isSpeaking = true
+Player -> User: Phát audio tiếng Việt x2
+Player -> App: onCompletion()
+App -> App: release() + xóa file tạm
+App -> App: isSpeaking = false
+alt gTTS thất bại
+  App -> AndroidTTS: tts.speak(text)
+  AndroidTTS -> User: Phát audio fallback
+end
+
+@enduml

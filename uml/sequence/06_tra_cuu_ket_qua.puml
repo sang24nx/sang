@@ -1,0 +1,51 @@
+@startuml
+title sd Biểu đồ trình tự - Tra cứu kết quả xét nghiệm
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Bệnh nhân" as BN
+participant "Giao diện Web\n(Frontend)" as FE
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+participant "Đám mây lưu trữ\n(Cloud Storage)" as CS
+
+BN -> FE : 1. Truy cập trang Tra cứu kết quả
+activate FE
+FE --> BN : 2. Hiển thị ô nhập số điện thoại
+BN -> FE : 3. Nhập số điện thoại và nhấn Tìm kiếm
+FE -> API : 4. GET /medical-results/lookup?phone=...
+activate API
+API -> DB : 5. MedicalResultModel.find({ phone })
+activate DB
+DB --> API : 6. Trả về danh sách kết quả
+deactivate DB
+
+alt [Không tìm thấy kết quả]
+    API --> FE : 7. Trả về mảng rỗng []
+    deactivate API
+    FE --> BN : 8. Hiển thị "Chưa có kết quả xét nghiệm"
+else [Tìm thấy kết quả]
+    API --> FE : 7. Trả về JSON danh sách kết quả
+    deactivate API
+    FE --> BN : 8. Hiển thị danh sách kết quả xét nghiệm
+
+    BN -> FE : 9. Chọn xem chi tiết một kết quả
+
+    alt [Trạng thái = pending - Đang xử lý]
+        FE --> BN : 10. Hiển thị "Đang xử lý, vui lòng chờ"
+    else [Trạng thái = ready - Có kết quả]
+        alt [Có đường dẫn file kết quả]
+            FE -> CS : 10. Yêu cầu truy cập resultUrl
+            activate CS
+            CS --> FE : 11. Trả về URL tải file PDF
+            deactivate CS
+            FE --> BN : 12. Hiển thị tóm tắt + nút "Xem chi tiết"
+        else [Chỉ có tóm tắt văn bản]
+            FE --> BN : 10. Hiển thị tóm tắt kết quả
+        end
+    end
+end
+
+deactivate FE
+@enduml

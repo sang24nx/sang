@@ -1,0 +1,32 @@
+@startuml UC_Admin_TinTuc
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Admin" as Admin
+
+rectangle "Quản lý Tin tức" {
+  usecase "Xem danh sách bài viết" as UC_List
+  usecase "Xem chi tiết bài viết" as UC_Detail
+  usecase "Thêm bài viết mới" as UC_Add
+  usecase "Nhập tiêu đề & nội dung" as UC_Content
+  usecase "Upload ảnh bìa" as UC_Upload
+  usecase "Chọn danh mục" as UC_Category
+  usecase "Sửa bài viết" as UC_Edit
+  usecase "Xóa bài viết" as UC_Delete
+}
+
+Admin --> UC_List
+Admin --> UC_Detail
+Admin --> UC_Add
+Admin --> UC_Edit
+Admin --> UC_Delete
+
+UC_Add ..> UC_Content : <<include>>
+UC_Add ..> UC_Upload : <<include>>
+UC_Add ..> UC_Category : <<include>>
+UC_Edit ..> UC_Content : <<include>>
+UC_Edit ..> UC_Upload : <<extend>>
+UC_Detail ..> UC_List : <<include>>
+
+@enduml

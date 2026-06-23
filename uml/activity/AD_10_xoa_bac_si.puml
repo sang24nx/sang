@@ -1,0 +1,43 @@
+@startuml
+title Sơ đồ hoạt động - Xóa bác sĩ
+
+|Quản trị viên|
+start
+:Chọn bác sĩ cần xóa trong danh sách;
+:Nhấn "Xóa";
+
+|Ứng dụng (Frontend)|
+:Hiển thị hộp thoại xác nhận xóa;
+
+|Quản trị viên|
+if (Xác nhận xóa?) then (Có)
+  |Ứng dụng (Frontend)|
+  :Gửi DELETE /admin/doctors/:id;
+
+  |Hệ thống (Backend)|
+  :Kiểm tra bác sĩ có lịch hẹn chưa xử lý;
+  if (Còn lịch hẹn ràng buộc?) then (Có)
+    :Trả về lỗi 400;
+    |Ứng dụng (Frontend)|
+    :Hiển thị cảnh báo không thể xóa;
+    |Quản trị viên|
+    :Xử lý các lịch hẹn còn lại trước;
+    stop
+  else (Không)
+    :Xóa bác sĩ khỏi MongoDB;
+    :Trả về 200 OK;
+    |Ứng dụng (Frontend)|
+    :Hiển thị thông báo xóa thành công;
+    :Cập nhật lại danh sách bác sĩ;
+    |Quản trị viên|
+    :Xác nhận bác sĩ đã bị xóa khỏi danh sách;
+    stop
+  endif
+else (Hủy)
+  |Ứng dụng (Frontend)|
+  :Đóng hộp thoại xác nhận;
+  |Quản trị viên|
+  :Quay lại danh sách bác sĩ;
+  stop
+endif
+@enduml

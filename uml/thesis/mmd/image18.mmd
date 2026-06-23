@@ -1,0 +1,10 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Groq Router phát hiện intent = URGENT]
+    B --> C[Hệ thống chọn bác sĩ rating cao nhất]
+    C --> D[Lấy ngày giờ hiện tại làm lịch khám]
+    D --> E[Tạo lịch hẹn với status = confirmed và isUrgent = true]
+    E --> F[Đẩy STT lịch thường lên 1 vị trí]
+    F --> G[Lưu lịch hẹn vào MongoDB]
+    G --> H[Thông báo cho bệnh nhân]
+    H --> I[Hiển thị số thứ tự ưu tiên]
+    I --> Z([Kết thúc])

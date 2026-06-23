@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph AD["Admin"]
+        A1[Chọn chuyên khoa cần xóa]
+        A2[Xác nhận xóa]
+    end
+    subgraph FE["Frontend"]
+        B1[Hiển thị xác nhận]
+        B2[DELETE /specialties/:id]
+        B3[Cập nhật lại danh sách]
+    end
+    subgraph API["Backend API"]
+        C1{Còn bác sĩ trực thuộc?}
+        C2[Xóa chuyên khoa khỏi MongoDB]
+        C3[Trả về 200 OK]
+        C4[Cảnh báo: Vẫn còn bác sĩ trực thuộc]
+    end
+    A1 --> B1 --> A2 --> B2 --> C1
+    C1 -- Không --> C2 --> C3 --> B3
+    C1 -- Có --> C4 --> B1

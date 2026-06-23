@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph AD["Admin hoặc Bệnh nhân"]
+        A1[Chọn bác sĩ từ danh sách]
+    end
+    subgraph FE["Frontend"]
+        B1[GET /doctors/:id]
+        B2[Hiển thị DoctorDetailScreen]
+        B3[Render ảnh, tên, chuyên khoa]
+        B4[Render kinh nghiệm và học vấn]
+        B5[Render đánh giá sao]
+    end
+    subgraph API["Backend API"]
+        C1{Tìm thấy bác sĩ?}
+        C2[Trả về thông tin chi tiết]
+        C3[404 Not Found]
+    end
+    A1 --> B1 --> C1
+    C1 -- Có --> C2 --> B2 --> B3 --> B4 --> B5
+    C1 -- Không --> C3 --> B2

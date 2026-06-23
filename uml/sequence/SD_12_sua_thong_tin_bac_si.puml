@@ -1,0 +1,44 @@
+@startuml
+title sd Biểu đồ trình tự - Sửa thông tin bác sĩ
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Quản trị viên\n(Admin)" as AD
+participant "Giao diện Web\n(Dashboard)" as FE
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+
+AD -> FE : 1. Chọn bác sĩ cần sửa và nhấn "Sửa"
+activate FE
+FE -> API : 2. GET /doctors/:id
+activate API
+API -> DB : 3. DoctorModel.findById()
+activate DB
+DB --> API : 4. Thông tin bác sĩ hiện tại
+deactivate DB
+API --> FE : 5. Trả về dữ liệu bác sĩ
+deactivate API
+FE --> AD : 6. Hiển thị form với dữ liệu hiện tại
+
+AD -> FE : 7. Chỉnh sửa thông tin cần thay đổi
+AD -> FE : 8. Nhấn "Lưu thay đổi"
+FE -> FE : 9. Validate dữ liệu mới
+
+alt [Dữ liệu không hợp lệ]
+    FE --> AD : 10. Hiển thị lỗi validate
+else [Dữ liệu hợp lệ]
+    FE -> API : 10. PUT /admin/doctors/:id { ...updatedFields }
+    activate API
+    API -> DB : 11. DoctorModel.findByIdAndUpdate()
+    activate DB
+    DB --> API : 12. Cập nhật thành công
+    deactivate DB
+    API --> FE : 13. 200 OK { doctor }
+    deactivate API
+    FE --> AD : 14. Thông báo cập nhật thành công
+    FE --> AD : 15. Hiển thị thông tin bác sĩ đã cập nhật
+end
+
+deactivate FE
+@enduml

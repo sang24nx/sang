@@ -1,0 +1,35 @@
+@startuml
+title sd Biểu đồ trình tự - Xóa kết quả xét nghiệm
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Quản trị viên\n(Admin)" as AD
+participant "Giao diện Web\n(Dashboard)" as FE
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+
+AD -> FE : 1. Tìm kết quả XN cần xóa trong danh sách
+activate FE
+AD -> FE : 2. Nhấn nút "Xóa"
+FE --> AD : 3. Hiển thị hộp thoại xác nhận xóa
+
+alt [Admin hủy thao tác]
+    AD -> FE : 4. Nhấn "Hủy"
+    FE --> AD : 5. Đóng hộp thoại xác nhận
+else [Admin xác nhận xóa]
+    AD -> FE : 4. Nhấn "Xác nhận xóa"
+    FE -> API : 5. DELETE /medical-results/:id
+    activate API
+    API -> DB : 6. MedicalResultModel.findByIdAndDelete()
+    activate DB
+    DB --> API : 7. Xóa thành công
+    deactivate DB
+    API --> FE : 8. 200 OK
+    deactivate API
+    FE --> AD : 9. Thông báo xóa thành công
+    FE --> AD : 10. Cập nhật lại danh sách kết quả
+end
+
+deactivate FE
+@enduml

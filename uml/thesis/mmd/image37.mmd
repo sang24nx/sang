@@ -1,0 +1,20 @@
+flowchart LR
+    subgraph AD["Admin"]
+        A1[Điền form thêm bác sĩ]
+        A2[Upload ảnh đại diện]
+        A3[Nhập email và mật khẩu]
+    end
+    subgraph FE["Frontend"]
+        B1[Validate dữ liệu form]
+        B2[Upload ảnh qua Multer]
+        B3[POST /admin/doctors]
+    end
+    subgraph API["Backend API"]
+        C1[Kiểm tra thông tin bắt buộc]
+        C2[Lưu hồ sơ bác sĩ vào MongoDB]
+        C3[Tạo tài khoản đăng nhập bác sĩ]
+        C4[Trả về bác sĩ mới]
+    end
+    A1 --> B1 --> A2 --> B2 --> A3 --> B3
+    B3 --> C1 --> C2 --> C3 --> C4
+    C4 --> B1

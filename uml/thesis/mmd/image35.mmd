@@ -1,0 +1,21 @@
+flowchart LR
+    subgraph BN["Bệnh nhân"]
+        A1[Nhấn Tạo tài khoản]
+        A2[Nhập thông tin đăng ký]
+        A3[Nhận thông báo kết quả]
+    end
+    subgraph FE["Frontend"]
+        B1[Hiển thị form đăng ký]
+        B2[Validate dữ liệu]
+        B3[POST /users/register]
+    end
+    subgraph API["Backend API"]
+        C1[Kiểm tra email tồn tại]
+        C2[Hash password với bcrypt]
+        C3[Lưu user vào MongoDB]
+        C4[Trả về 201 Created]
+    end
+    A1 --> B1 --> A2 --> B2
+    B2 -- hợp lệ --> B3 --> C1
+    C1 -- Chưa tồn tại --> C2 --> C3 --> C4 --> A3
+    C1 -- Đã tồn tại --> B1

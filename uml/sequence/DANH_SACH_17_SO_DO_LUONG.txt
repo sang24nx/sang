@@ -1,0 +1,23 @@
+DANH SÁCH 17 SƠ ĐỒ LUỒNG - FILE PLANTUMML
+==========================================
+Copy nội dung từng file vào https://www.plantuml.com/plantuml/uml/ để render PNG
+
+STT | File .puml                              | Tên trong Word
+----|----------------------------------------|--------------------------------
+ 1  | SD_01_tra_cuu_thong_tin_kh.puml        | Tra cứu thông tin khách hàng
+ 2  | 08_nhac_lich_kham.puml                 | Nhắc lịch khám
+ 3  | 05_chatbot_tu_van.puml                 | Sơ đồ luồng của chatbot tư vấn
+ 4  | 09_chatbot_goi_y.puml                  | Sơ đồ luồng của chatbot gợi ý
+ 5  | 10_dat_lich_khan_cap.puml              | Sơ đồ luồng của đặt lịch khẩn cấp
+ 6  | 03_dat_lich_kham.puml                  | Sơ đồ luồng của đặt lịch khám qua app
+ 7  | 11_dat_lich_qua_chatbot.puml           | Sơ đồ luồng của đặt lịch khám qua chatbot
+ 8  | 01_dang_ky_tai_khoan.puml              | Sơ đồ luồng của đăng ký
+ 9  | SD_09_them_moi_bac_si.puml             | Sơ đồ luồng của thêm mới bác sĩ
+10  | SD_10_xem_chi_tiet_bac_si.puml         | Sơ đồ luồng của xem chi tiết bác sĩ
+11  | SD_11_tim_kiem_bac_si.puml             | Sơ đồ luồng của tìm kiếm bác sĩ
+12  | SD_12_sua_thong_tin_bac_si.puml        | Sơ đồ luồng của sửa thông tin bác sĩ
+13  | SD_13_xoa_bac_si.puml                  | Sơ đồ luồng của xóa bác sĩ
+14  | SD_14_lich_hen.puml                    | Sơ đồ luồng của lịch hẹn
+15  | SD_15_xoa_ket_qua_xn.puml             | Sơ đồ luồng của xóa kết quả xét nghiệm
+16  | SD_16_them_ket_qua_xn.puml            | Sơ đồ luồng của thêm mới kết quả xét nghiệm
+17  | SD_17_tim_kiem_theo_sdt.puml           | Sơ đồ luồng của tìm kiếm theo SĐT bệnh nhân

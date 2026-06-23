@@ -1,0 +1,51 @@
+@startuml
+title Sơ đồ hoạt động - Chatbot tư vấn
+
+|Bệnh nhân|
+start
+:Nhập câu hỏi hoặc triệu chứng;
+
+|Hệ thống (Backend)|
+:Nhận tin nhắn từ người dùng;
+:Groq Router phân tích intent;
+
+if (Intent = URGENT?) then (Có)
+  :Kích hoạt luồng đặt lịch khẩn cấp;
+  |Bệnh nhân|
+  :Nhận xác nhận lịch khẩn cấp;
+  stop
+elseif (Intent = BOOKING?) then (Có)
+  |Hệ thống (Backend)|
+  :Kích hoạt luồng đặt lịch thường;
+  |Bệnh nhân|
+  :Cung cấp thông tin đặt lịch;
+  stop
+else (GENERAL - Tư vấn)
+  |Hệ thống (Backend)|
+  :Tìm kiếm Q&A trong RAG Database;
+  :Lấy top-k câu hỏi y tế liên quan;
+  :Gọi BioGPT dự đoán bệnh từ triệu chứng;
+  :Gửi câu hỏi + context đến Groq LLM;
+  if (Groq API thành công?) then (Có)
+    :Nhận câu trả lời từ LLM;
+    :Gọi gTTS chuyển text thành audio;
+    |Bệnh nhân|
+    :Đọc câu trả lời và nghe audio;
+    if (Muốn hỏi thêm?) then (Có)
+      :Nhập câu hỏi tiếp theo;
+      |Hệ thống (Backend)|
+      :Nhận tin nhắn từ người dùng;
+      :Groq Router phân tích intent;
+      stop
+    else (Không)
+      stop
+    endif
+  else (Không)
+    |Hệ thống (Backend)|
+    :Trả về thông báo lỗi kết nối;
+    |Bệnh nhân|
+    :Nhận thông báo lỗi;
+    stop
+  endif
+endif
+@enduml

@@ -1,0 +1,30 @@
+@startuml UC_Admin_KetQuaXN
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Admin" as Admin
+
+rectangle "Quản lý Kết quả Xét nghiệm" {
+  usecase "Xem danh sách kết quả XN" as UC_List
+  usecase "Tìm kiếm theo SĐT bệnh nhân" as UC_Search
+  usecase "Thêm kết quả XN mới" as UC_Add
+  usecase "Nhập thông tin bệnh nhân" as UC_PatientInfo
+  usecase "Upload file kết quả (PDF)" as UC_Upload
+  usecase "Nhập tóm tắt kết quả" as UC_Summary
+  usecase "Cập nhật trạng thái" as UC_UpdateStatus
+  usecase "Xóa kết quả XN" as UC_Delete
+}
+
+Admin --> UC_List
+Admin --> UC_Search
+Admin --> UC_Add
+Admin --> UC_UpdateStatus
+Admin --> UC_Delete
+
+UC_Add ..> UC_PatientInfo : <<include>>
+UC_Add ..> UC_Upload : <<extend>>
+UC_Add ..> UC_Summary : <<extend>>
+UC_Search ..> UC_List : <<include>>
+
+@enduml

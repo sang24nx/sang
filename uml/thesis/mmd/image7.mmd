@@ -1,0 +1,14 @@
+graph LR
+    classDef actor fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px
+    classDef uc fill:#fef9c3,stroke:#ca8a04,stroke-width:1px,rx:30,ry:30
+    AD["🔑 Admin"]
+    subgraph SYS["QUẢN LÝ BÁC SĨ"]
+        UC1(["Tìm kiếm bác sĩ"])
+        UC2(["Xem chi tiết bác sĩ"])
+        UC3(["Thêm bác sĩ mới"])
+        UC4(["Sửa thông tin bác sĩ"])
+        UC5(["Xóa bác sĩ"])
+    end
+    AD --> UC1 & UC2 & UC3 & UC4 & UC5
+    class AD actor
+    class UC1,UC2,UC3,UC4,UC5 uc

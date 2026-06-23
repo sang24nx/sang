@@ -1,0 +1,25 @@
+@startuml SEQ_booking_form
+
+actor "Bệnh nhân" as Patient
+participant "BookingDialog" as App
+participant "BE Node.js" as BE
+database "MongoDB" as DB
+
+Patient -> App: Ấn "Đặt lịch khám"
+App -> App: Mở BookingDialog
+Patient -> App: Nhập họ tên
+Patient -> App: Nhập số điện thoại
+Patient -> App: Chọn ngày khám
+Patient -> App: Chọn giờ khám
+Patient -> App: Nhập lý do khám
+Patient -> App: Ấn "Xác nhận"
+App -> App: Validate form
+App -> BE: POST /api/appointments\n{userId, doctorName, date, time, reason}
+BE -> DB: AppointmentDoc.create({status: "pending"})
+DB --> BE: appointment {_id}
+BE --> App: 201 {appointment}
+App -> Patient: "Đặt lịch thành công!"
+Patient -> App: Ấn "Đóng"
+App -> App: Đóng dialog, reset form
+
+@enduml

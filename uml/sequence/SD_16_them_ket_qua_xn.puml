@@ -1,0 +1,38 @@
+@startuml
+title sd Biểu đồ trình tự - Thêm mới kết quả xét nghiệm
+
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Quản trị viên\n(Admin)" as AD
+participant "Giao diện Web\n(Dashboard)" as FE
+participant "Máy chủ API\n(Backend)" as API
+database "Cơ sở dữ liệu\n(MongoDB)" as DB
+
+AD -> FE : 1. Nhấn "Thêm kết quả XN mới"
+activate FE
+FE --> AD : 2. Hiển thị form nhập liệu
+AD -> FE : 3. Nhập tên bệnh nhân và số điện thoại
+AD -> FE : 4. Nhập tên xét nghiệm và ngày thực hiện
+AD -> FE : 5. Nhập tóm tắt kết quả
+AD -> FE : 6. Upload file PDF kết quả (nếu có)
+AD -> FE : 7. Nhấn "Lưu"
+FE -> FE : 8. Validate dữ liệu bắt buộc
+
+alt [Thiếu thông tin bắt buộc]
+    FE --> AD : 9. Hiển thị thông báo lỗi
+else [Đủ thông tin]
+    FE -> API : 9. POST /medical-results { patientName, phone, testName, date, summary, resultUrl }
+    activate API
+    API -> DB : 10. MedicalResultModel.create({ status: pending })
+    activate DB
+    DB --> API : 11. Kết quả đã lưu với trạng thái chờ xử lý
+    deactivate DB
+    API --> FE : 12. 201 Created
+    deactivate API
+    FE --> AD : 13. Thông báo thêm thành công
+    FE --> AD : 14. Cập nhật lại danh sách kết quả
+end
+
+deactivate FE
+@enduml
